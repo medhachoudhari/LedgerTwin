@@ -1,0 +1,180 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/newsreader';
+@import '@fontsource-variable/inter';
+@import '@fontsource/jetbrains-mono/400.css';
+@import '@fontsource/jetbrains-mono/500.css';
+
+/*
+ * LedgerTwin design tokens — "Wine Ash".
+ * Brand palette (given): Deep Wine #171216 · Wine Ash #32292F · Dusty Rose #A98296 ·
+ * Soft Rose #E9DFE3 · Warm White #F7F3F4 · Muted Mauve #81727A.
+ * Derived tones exist only for text contrast and semantic status.
+ */
+@theme {
+  --color-wine-deep: #171216;
+  --color-wine: #32292f;
+  --color-wine-lift: #3f343b;
+  --color-rose: #a98296;
+  --color-rose-deep: #7a4f64; /* dusty rose darkened for AA text on light surfaces */
+  --color-soft: #e9dfe3;
+  --color-paper: #f7f3f4;
+  --color-sheet: #fcfafa;
+  --color-mauve: #81727a;
+  --color-mauve-ink: #66575f; /* AA secondary text on paper (≈5.9:1) */
+  --color-ink: #211a1f;
+  --color-hairline: #e1d6db;
+
+  --color-ok: #3b7556;
+  --color-ok-bg: #e4efe8;
+  --color-warn: #8f6112;
+  --color-warn-bg: #f5ecd6;
+  --color-crit: #9e3340;
+  --color-crit-bg: #f4e0e2;
+
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Newsreader Variable', Georgia, serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  --shadow-lift: 0 10px 30px -12px rgb(23 18 22 / 0.35), 0 2px 6px -2px rgb(23 18 22 / 0.18);
+  --shadow-sheet: 0 1px 0 rgb(255 255 255 / 0.7) inset, 0 1px 2px rgb(50 41 47 / 0.06);
+}
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    min-height: 100dvh;
+    overflow-x: hidden;
+  }
+  ::selection {
+    background: var(--color-rose);
+    color: var(--color-wine-deep);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-rose-deep);
+    outline-offset: 2px;
+    border-radius: 3px;
+  }
+  /* Implicit grid tracks must never grow to a wide table's min-content (prevents page-level overflow). */
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  button {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* Numbers in a ledger always align. */
+  .num {
+    font-variant-numeric: tabular-nums lining-nums;
+    font-feature-settings: 'tnum', 'lnum';
+  }
+  .mono-id {
+    font-family: var(--font-mono);
+    font-size: 0.78em;
+    letter-spacing: -0.01em;
+  }
+  .eyebrow {
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-mauve-ink);
+  }
+  /* Accounting "total" rule: single over, double under. */
+  .rule-double {
+    border-top: 1px solid var(--color-wine);
+    border-bottom: 3px double var(--color-wine);
+  }
+  /* The twin spine: faint vertical rule between expected and actual columns. */
+  .twin-spine {
+    background: linear-gradient(
+      to bottom,
+      transparent,
+      var(--color-rose) 12%,
+      var(--color-rose) 88%,
+      transparent
+    );
+    width: 1px;
+  }
+  .sheet {
+    background: var(--color-sheet);
+    border: 1px solid var(--color-hairline);
+    border-radius: 6px;
+    box-shadow: var(--shadow-sheet);
+  }
+  .ledger-lines {
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 31px,
+      rgb(169 130 150 / 0.09) 31px,
+      rgb(169 130 150 / 0.09) 32px
+    );
+  }
+  .skeleton {
+    background: linear-gradient(90deg, var(--color-soft) 0%, #f2eaed 50%, var(--color-soft) 100%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s ease-in-out infinite;
+    border-radius: 4px;
+  }
+  @keyframes shimmer {
+    from {
+      background-position: 200% 0;
+    }
+    to {
+      background-position: -200% 0;
+    }
+  }
+  .fade-in {
+    animation: fadeIn 0.18s ease-out both;
+  }
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(3px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+/* Print: audit report becomes a clean, light document. */
+@media print {
+  html {
+    background: #fff;
+    font-size: 11px;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .sheet {
+    box-shadow: none;
+    break-inside: avoid;
+  }
+  .print-full {
+    margin: 0 !important;
+    padding: 0 !important;
+    max-width: none !important;
+  }
+}
