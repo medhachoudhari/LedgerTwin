@@ -1,46 +1,39 @@
 # LedgerTwin Frontend
 
-React + TypeScript + Vite + Tailwind (v4) UI for the LedgerTwin backend — independent loan-ledger
-reconstruction and explainable reconciliation. Wine Ash visual identity (`src/styles/index.css`).
+React 19 + TypeScript + Vite + Tailwind v4 UI for the LedgerTwin backend: a 3D landing page, real authentication, and the
+reconciliation workspace. Dark fintech design (palette in `src/styles/index.css`); **Times New Roman is the only typeface**
+(no web fonts are loaded).
 
 ## Run
 
 ```bash
-# 1. backend (from repo root, see main README)
+# backend (repo root): see main README; authentication is on by default
 cd backend && uvicorn app.main:app --port 8000
 
-# 2. frontend
-cd frontend
-cp .env.example .env
-npm install
-npm run dev        # http://localhost:5173
+# frontend
+cd frontend && cp .env.example .env && npm install && npm run dev      # http://localhost:5173
 ```
 
-Scripts: `npm run build`, `npm run preview`, `npm run typecheck`, `npm test`.
+Scripts: `npm run build` · `npm run preview` · `npm run typecheck` · `npm test`.
+First use: open `/`, choose **Get Started**, register. The **first account becomes administrator**.
 
-## Backend connection
+## Routes
 
-The backend does **not** enable CORS, so by default the browser calls the same origin and the Vite
-dev/preview server proxies `/api` to `VITE_PROXY_TARGET` (default `http://127.0.0.1:8000`).
-`VITE_API_BASE_URL` may be set to an absolute URL only if CORS is enabled on the backend.
+| Route | Access |
+|---|---|
+| `/` landing (3D hero) | public |
+| `/login`, `/register`, `/forgot-password` | public; signed-in users are redirected to `/dashboard` |
+| `/dashboard`, `/contracts`, `/contracts/:id`, `/import`, `/shadow-ledger`, `/reconciliation`, `/reconciliation/timeline`, `/discrepancies`, `/audit`, `/settings` | signed-in only (else `/login`) |
 
-## Design decisions tied to the API
+Flow: Landing → Sign In / Get Started → authenticate → Dashboard. Logout returns to `/login`. An expired session sent back
+to `/login` with a notice, and the originally requested page is restored after sign-in.
 
-- **No list-contracts endpoint exists.** The app remembers contract IDs you create/open (localStorage)
-  and re-fetches each via `GET /contracts/{id}`. Use *Loan Contracts → Open by ID* for existing ones.
-- **Money is never computed in JS.** Amounts are backend Decimal strings, only regrouped for INR display
-  (`utils/format.ts`). `utils/decimal.ts` uses BigInt for exact compare/sort, the percent↔fraction text shift,
-  and one exact sum (dashboard total principal, which has no endpoint). Chart geometry uses numbers; labels
-  and tooltips always show the original strings.
-- Balance difference is shown as the backend's closing figure plus a shaded gap on the chart; no per-point
-  difference is computed client-side.
-- Match tab counts mirror the backend's own `matched_count` / `unmatched_*_count` definitions.
-- CSV import sends the mapping as form field `column_mapping` (the code's name; the docs say `column_mapping_json`).
-- Report export: the backend has no export endpoint. "Download JSON" saves the API response unchanged; PDF uses
-  the browser print dialog.
-- Reviewer decisions are append-only; the UI confirms before recording and never edits or deletes.
-- Unsupported backend conventions (non-monthly frequency, ACT/365 etc.) are shown disabled in the contract form.
+## Notes
 
-## Layout
-
-`src/services` (http + api), `hooks`, `context` (workspace, toast), `components/{layout,common,...}`, `pages`, `utils`, `types`.
+- API calls are same-origin; Vite proxies `/api` to `VITE_PROXY_TARGET` (the backend has no CORS). The session is an
+  HttpOnly cookie, never stored in JavaScript-readable storage. See `docs/AUTHENTICATION.md`.
+- The contract list is per user and per browser (no list-contracts endpoint exists); open existing contracts by ID.
+- Money is never computed in JS: values are backend Decimal strings, only regrouped for INR display (`utils/format.ts`).
+- Viewers see write actions disabled; the server enforces this independently (403).
+- 3D hero: CSS 3D transforms with pointer parallax (no WebGL, respects `prefers-reduced-motion`).
+- Landing screenshots in `public/landing/` come from the real app on the repository's synthetic sample data.

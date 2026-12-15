@@ -9,7 +9,7 @@ import { Panel, Stat } from '../common/ui'
 export function BalanceTotals({ run, currency }: { run: ReconciliationRunSummary; currency: string }) {
   const s = signOf(run.balance_difference)
   return (
-    <div className="rounded-md border border-hairline bg-white p-4">
+    <div className="rounded-md border border-hairline bg-soft p-4">
       <p className="eyebrow mb-3">Closing principal as of {formatDate(run.as_of_date)}</p>
       <dl className="space-y-2 text-sm">
         <div className="flex items-baseline justify-between gap-4">

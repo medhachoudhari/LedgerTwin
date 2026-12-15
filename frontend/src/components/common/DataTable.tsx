@@ -65,7 +65,7 @@ export function DataTable<T>({
         <table className="w-full min-w-max border-collapse text-sm">
           <caption className="sr-only">{caption}</caption>
           <thead>
-            <tr className="border-y border-wine/80 bg-soft/40">
+            <tr className="border-y border-hairline bg-soft/60">
               {columns.map((c, i) => {
                 const active = t.sort?.key === c.key
                 return (
@@ -73,9 +73,9 @@ export function DataTable<T>({
                     key={c.key}
                     scope="col"
                     aria-sort={active ? (t.sort!.dir === 'asc' ? 'ascending' : 'descending') : undefined}
-                    className={`px-3 py-2 text-[0.68rem] font-semibold uppercase tracking-[0.1em] text-mauve-ink ${
+                    className={`px-3 py-2 text-[0.78rem] font-semibold uppercase tracking-[0.1em] text-mauve-ink ${
                       c.align === 'right' ? 'text-right' : 'text-left'
-                    } ${c.hideBelow ? HIDE[c.hideBelow] : ''} ${stickyFirst && i === 0 ? 'sticky left-0 z-10 bg-[#f0e8eb]' : ''}`}
+                    } ${c.hideBelow ? HIDE[c.hideBelow] : ''} ${stickyFirst && i === 0 ? 'sticky left-0 z-10 bg-soft' : ''}`}
                   >
                     {c.compare ? (
                       <button
@@ -132,7 +132,7 @@ export function DataTable<T>({
                       key={c.key}
                       className={`px-3 py-2.5 align-top ${c.align === 'right' ? 'text-right' : 'text-left'} ${
                         c.hideBelow ? HIDE[c.hideBelow] : ''
-                      } ${stickyFirst && i === 0 ? 'sticky left-0 z-[1] bg-sheet group-hover:bg-[#f3ecef]' : ''} ${c.className ?? ''}`}
+                      } ${stickyFirst && i === 0 ? 'sticky left-0 z-[1] bg-sheet group-hover:bg-soft' : ''} ${c.className ?? ''}`}
                     >
                       {c.render(r)}
                     </td>

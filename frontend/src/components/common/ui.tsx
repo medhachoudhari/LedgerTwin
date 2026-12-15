@@ -19,10 +19,10 @@ interface BtnProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   icon?: ReactNode
 }
 const BTN: Record<Variant, string> = {
-  primary: 'bg-wine text-paper hover:bg-wine-lift border border-wine-deep shadow-sm',
-  secondary: 'bg-sheet text-wine border border-hairline hover:border-rose hover:bg-soft/60',
+  primary: 'bg-sage text-paper font-semibold hover:brightness-110 border border-sage',
+  secondary: 'bg-soft text-ink border border-hairline hover:border-sage/60 hover:bg-[#223040]',
   ghost: 'text-mauve-ink hover:bg-soft/70 border border-transparent',
-  danger: 'bg-crit text-white hover:brightness-110 border border-crit',
+  danger: 'bg-crit text-paper font-semibold hover:brightness-110 border border-crit',
 }
 export function Button({ variant = 'secondary', size = 'md', loading, icon, children, className = '', disabled, ...rest }: BtnProps) {
   return (
@@ -42,16 +42,16 @@ export function Button({ variant = 'secondary', size = 'md', loading, icon, chil
 /* ---------- Badge ---------- */
 export type Tone = 'neutral' | 'ok' | 'warn' | 'crit' | 'rose' | 'wine'
 const TONES: Record<Tone, string> = {
-  neutral: 'bg-soft/70 text-mauve-ink border-hairline',
+  neutral: 'bg-soft text-mauve-ink border-hairline',
   ok: 'bg-ok-bg text-ok border-ok/25',
   warn: 'bg-warn-bg text-warn border-warn/30',
   crit: 'bg-crit-bg text-crit border-crit/25',
-  rose: 'bg-rose/15 text-rose-deep border-rose/40',
-  wine: 'bg-wine text-paper border-wine-deep',
+  rose: 'bg-rose/18 text-rose-deep border-rose/45',
+  wine: 'bg-rose/25 text-ink border-rose/60',
 }
 export function Badge({ tone = 'neutral', children, dot, className = '' }: { tone?: Tone; children: ReactNode; dot?: boolean; className?: string }) {
   return (
-    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2 py-0.5 text-[0.68rem] font-semibold tracking-wide ${TONES[tone]} ${className}`}>
+    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2 py-0.5 text-[0.78rem] font-semibold tracking-wide ${TONES[tone]} ${className}`}>
       {dot && <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden />}
       {children}
     </span>
@@ -151,7 +151,7 @@ export function Unavailable({ reason }: { reason: string }) {
 
 /* ---------- Form controls ---------- */
 const CONTROL =
-  'w-full rounded-md border border-hairline bg-white px-3 text-sm text-ink placeholder:text-mauve/80 transition-colors hover:border-rose focus:border-rose-deep focus:outline-none focus:ring-2 focus:ring-rose/35 disabled:bg-soft/40 disabled:text-mauve aria-[invalid=true]:border-crit aria-[invalid=true]:ring-crit/20'
+  'w-full rounded-md border border-hairline bg-soft px-3 text-sm text-ink placeholder:text-mauve/80 transition-colors hover:border-rose focus:border-rose-deep focus:outline-none focus:ring-2 focus:ring-rose/35 disabled:bg-soft/40 disabled:text-mauve aria-[invalid=true]:border-crit aria-[invalid=true]:ring-crit/20'
 
 interface FieldProps {
   label: string
@@ -184,22 +184,25 @@ function FieldShell({ label, hint, error, required, className = '', htmlFor, chi
     </div>
   )
 }
-export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement> & FieldProps>(function Input(
-  { label, hint, error, className, required, ...rest },
+export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement> & FieldProps & { trailing?: ReactNode }>(function Input(
+  { label, hint, error, className, required, trailing, ...rest },
   ref,
 ) {
   const id = useId()
   return (
     <FieldShell label={label} hint={hint} error={error} required={required} className={className} htmlFor={id}>
-      <input
-        ref={ref}
-        id={id}
-        required={required}
-        aria-invalid={!!error}
-        aria-describedby={error ? `${id}-err` : hint ? `${id}-hint` : undefined}
-        className={`${CONTROL} h-10`}
-        {...rest}
-      />
+      <div className="relative">
+        <input
+          ref={ref}
+          id={id}
+          required={required}
+          aria-invalid={!!error}
+          aria-describedby={error ? `${id}-err` : hint ? `${id}-hint` : undefined}
+          className={`${CONTROL} h-10 ${trailing ? 'pr-11' : ''}`}
+          {...rest}
+        />
+        {trailing && <div className="absolute inset-y-0 right-1 flex items-center">{trailing}</div>}
+      </div>
     </FieldShell>
   )
 })
@@ -308,7 +311,7 @@ export function Tabs<K extends string>({
           >
             {t.label}
             {t.count !== undefined && (
-              <span className={`num rounded-full px-1.5 text-[0.68rem] ${on ? 'bg-wine text-paper' : 'bg-soft text-mauve-ink'}`}>
+              <span className={`num rounded-full px-1.5 text-[0.78rem] ${on ? 'bg-sage text-paper' : 'bg-soft text-mauve-ink'}`}>
                 {t.count}
               </span>
             )}

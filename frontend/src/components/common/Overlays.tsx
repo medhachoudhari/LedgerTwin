@@ -52,7 +52,7 @@ export function Modal({ open, onClose, title, children, footer, width = 'max-w-l
   return (
     <div className="fixed inset-0 z-[90] grid place-items-center p-4">
       <div className="absolute inset-0 bg-wine-deep/60 backdrop-blur-[2px]" onClick={onClose} aria-hidden />
-      <div ref={ref} role="dialog" aria-modal="true" aria-label={title} className={`fade-in relative w-full ${width} rounded-lg bg-paper shadow-lift`}>
+      <div ref={ref} role="dialog" aria-modal="true" aria-label={title} className={`fade-in relative w-full ${width} rounded-lg border border-hairline bg-sheet shadow-lift`}>
         <header className="flex items-center justify-between border-b border-hairline px-5 py-3.5">
           <h2 className="font-display text-xl text-wine">{title}</h2>
           <button onClick={onClose} aria-label="Close dialog" className="grid h-8 w-8 place-items-center rounded text-mauve hover:bg-soft">
@@ -79,7 +79,7 @@ export function Drawer({ open, onClose, title, subtitle, children }: { open: boo
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="fade-in absolute inset-y-0 right-0 flex w-full max-w-[40rem] flex-col bg-paper shadow-lift"
+        className="fade-in absolute inset-y-0 right-0 flex w-full max-w-[40rem] flex-col border-l border-hairline bg-paper shadow-lift"
       >
         <header className="flex items-start justify-between gap-3 border-b border-hairline bg-sheet px-5 py-4">
           <div className="min-w-0">

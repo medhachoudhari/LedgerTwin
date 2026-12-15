@@ -212,7 +212,7 @@ export function ContractForm({ onCreated, onCancel }: { onCreated: (c: Contract)
           {f.fees.map((fee, i) => {
             const upd = (patch: Partial<FeeRow>) => set('fees', f.fees.map((x, j) => (j === i ? { ...x, ...patch } : x)))
             return (
-              <div key={i} className="grid gap-3 rounded-md border border-hairline bg-white/60 p-3 sm:grid-cols-[1fr_1fr_1fr_auto]">
+              <div key={i} className="grid gap-3 rounded-md border border-hairline bg-soft/60 p-3 sm:grid-cols-[1fr_1fr_1fr_auto]">
                 <Input label="Fee code" required value={fee.fee_code} onChange={(e) => upd({ fee_code: e.target.value })} error={err(`fee.${i}.fee_code`)} />
                 <Select label="Fee type" value={fee.fee_type} onChange={(e) => upd({ fee_type: e.target.value as FeeType })}>
                   {FEE_TYPES.map((t) => (

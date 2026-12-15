@@ -1,5 +1,6 @@
 """SQLAlchemy 2.x ORM models package."""
 
+from app.models.auth import SessionRecord, UserRecord
 from app.models.amortization import (
     AmortizationScheduleRunRecord,
     ExpectedScheduleItemRecord,
@@ -23,6 +24,8 @@ from app.models.shadow_ledger import (
 from app.models.transaction import IngestionBatchRecord, PostedTransactionRecord
 
 __all__ = [
+    "SessionRecord",
+    "UserRecord",
     "AmortizationScheduleRunRecord",
     "AuditLogRecord",
     "CalculationPolicyRecord",

@@ -6,6 +6,7 @@ import { ApiError } from '../../services/http'
 import { useAsync } from '../../hooks/useAsync'
 import { useMutation } from '../../hooks/useMutation'
 import { useConfirm } from '../common/Overlays'
+import { useAuth } from '../../context/AuthContext'
 import { Button, Input, Select } from '../common/ui'
 import { isDecimalString, compareDecimal } from '../../utils/decimal'
 import { formatDate, formatDateTime } from '../../utils/format'
@@ -49,6 +50,7 @@ function Check({ ok, children }: { ok: boolean; children: React.ReactNode }) {
 export function RunConfigForm({ contract, onDone }: { contract: Contract; onDone: (run: ReconciliationRun) => void }) {
   const confirm = useConfirm()
   const id = contract.contract_id
+  const { canWrite } = useAuth()
   const pre = useAsync(async (signal) => {
     const [sl, tx] = await Promise.all([
       api.listShadowLedgerRuns(id, { signal }).catch((e) => { if (e instanceof ApiError && e.isNotFound) return { runs: [] as ShadowLedgerRunSummary[] }; throw e }),
@@ -153,7 +155,7 @@ export function RunConfigForm({ contract, onDone }: { contract: Contract; onDone
           </Select>
         </fieldset>
 
-        <details className="rounded-md border border-hairline bg-white/60">
+        <details className="rounded-md border border-hairline bg-soft/60">
           <summary className="cursor-pointer select-none px-3 py-2.5 text-sm font-medium text-wine">
             Tolerance overrides <span className="text-xs font-normal text-mauve-ink">— default to the contract policy</span>
           </summary>
@@ -165,7 +167,7 @@ export function RunConfigForm({ contract, onDone }: { contract: Contract; onDone
         </details>
 
         <div className="flex justify-end">
-          <Button variant="primary" icon={<Play className="h-4 w-4" />} loading={run.pending} disabled={noShadow || pre.loading} onClick={start}>
+          <Button variant="primary" icon={<Play className="h-4 w-4" />} loading={run.pending} disabled={noShadow || pre.loading || !canWrite} onClick={start}>
             Start reconciliation
           </Button>
         </div>

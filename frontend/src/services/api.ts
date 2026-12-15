@@ -4,6 +4,10 @@
  */
 import type {
   AuditReport,
+  AuthConfig,
+  Role,
+  User,
+  UserList,
   BalanceTimeline,
   ColumnMapping,
   Contract,
@@ -29,6 +33,23 @@ import { API_PREFIX, request } from './http'
 type Sig = { signal?: AbortSignal }
 const v1 = (p: string) => `${API_PREFIX}${p}`
 const enc = encodeURIComponent
+
+export const authApi = {
+  config: (o: Sig = {}) => request<AuthConfig>(v1('/auth/config'), o),
+  me: (o: Sig = {}) => request<User>(v1('/auth/me'), o),
+  login: (body: { email: string; password: string; remember_me: boolean }, o: Sig = {}) =>
+    request<User>(v1('/auth/login'), { ...o, json: body }),
+  register: (body: { email: string; full_name: string; password: string }, o: Sig = {}) =>
+    request<User>(v1('/auth/register'), { ...o, json: body }),
+  logout: (o: Sig = {}) => request<void>(v1('/auth/logout'), { ...o, method: 'POST' }),
+  changePassword: (body: { current_password: string; new_password: string }, o: Sig = {}) =>
+    request<void>(v1('/auth/change-password'), { ...o, json: body }),
+  listUsers: (o: Sig = {}) => request<UserList>(v1('/auth/users'), o),
+  resetUserPassword: (id: number, new_password: string, o: Sig = {}) =>
+    request<void>(v1(`/auth/users/${id}/reset-password`), { ...o, json: { new_password } }),
+  updateUser: (id: number, body: { role?: Role; is_active?: boolean }, o: Sig = {}) =>
+    request<User>(v1(`/auth/users/${id}`), { ...o, method: 'PATCH', json: body }),
+}
 
 export const api = {
   health: (o: Sig = {}) => request<Health>(v1('/health'), o),

@@ -165,7 +165,7 @@ function Body({ runId }: { runId: string }) {
             <div className="flex flex-wrap items-center gap-3">
               <FilterSelect label="Filter by event source" value={src} onChange={setSrc} allLabel="All event sources" options={['INITIAL_DISBURSEMENT', 'SHADOW_ACCRUAL', 'POSTED_TX', 'RESERVE_RELEASE'].map((v) => ({ value: v, label: humanize(v) }))} />
               <label className="flex cursor-pointer items-center gap-2 text-xs text-mauve-ink">
-                <input type="checkbox" checked={onlyVar} onChange={(e) => setOnlyVar(e.target.checked)} className="h-4 w-4 accent-[#32292F]" />
+                <input type="checkbox" checked={onlyVar} onChange={(e) => setOnlyVar(e.target.checked)} className="h-4 w-4 accent-[#8FB9A5]" />
                 Only points where expected ≠ reconstructed
               </label>
               <span className="num ml-auto text-xs text-mauve-ink">{rows.length} of {points.length}</span>

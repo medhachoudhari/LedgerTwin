@@ -29,7 +29,7 @@ function BalancePointCard({ bp, currency }: { bp: BalancePoint; currency: string
     ['Unreconciled refund debit', bp.unreconciled_refund_debit],
   ]
   return (
-    <div className="rounded-md border border-hairline bg-white p-3">
+    <div className="rounded-md border border-hairline bg-soft p-3">
       <p className="mb-2 flex flex-wrap items-center gap-2 text-xs">
         <Badge tone="rose">Point #{bp.sequence_number}</Badge>
         <span>{formatDate(bp.event_date)}</span>
@@ -94,7 +94,7 @@ export function ExceptionDetail({
             <p className="text-xs text-mauve-ink">{formatDate(ex.expected_date)}</p>
           </div>
           <div className="twin-spine" aria-hidden />
-          <div className="rounded border-l-2 border-wine bg-white p-3">
+          <div className="rounded border-l-2 border-sage bg-soft p-3">
             <p className="eyebrow">Actual (lender)</p>
             <p className="mt-1"><Money value={ex.actual_amount} currency={currency} className="font-display text-xl" /></p>
             <p className="text-xs text-mauve-ink">{formatDate(ex.actual_date)}</p>
@@ -115,7 +115,7 @@ export function ExceptionDetail({
           ]}
         />
         <div className="grid gap-3 sm:grid-cols-2">
-          <div className="rounded-md border border-hairline bg-white p-3 text-xs">
+          <div className="rounded-md border border-hairline bg-soft p-3 text-xs">
             <p className="eyebrow mb-1.5">Supporting transaction</p>
             {pt ? (
               <dl className="space-y-1">
@@ -129,7 +129,7 @@ export function ExceptionDetail({
               </dl>
             ) : <p className="text-mauve-ink">No lender transaction is attached — the variance arises from the absence of one.</p>}
           </div>
-          <div className="rounded-md border border-hairline bg-white p-3 text-xs">
+          <div className="rounded-md border border-hairline bg-soft p-3 text-xs">
             <p className="eyebrow mb-1.5">Shadow Ledger reference</p>
             {se ? (
               <dl className="space-y-1">

@@ -30,18 +30,23 @@ interface Workspace {
 }
 const Ctx = createContext<Workspace | null>(null)
 
-export function WorkspaceProvider({ children }: { children: ReactNode }) {
-  const [registry, setRegistry] = useLocalStorage<string[]>('lt.registry', [])
-  const [activeContractId, setActiveContractIdRaw] = useLocalStorage<string | null>('lt.activeContract', null)
-  const [runPick, setRunPick] = useLocalStorage<Record<string, string>>('lt.activeRun', {})
+/**
+ * Per-user workspace. Remembered contract IDs are namespaced by user id so people sharing a browser never see
+ * each other's list, and no API call is made until a user is signed in (`enabled`).
+ */
+export function WorkspaceProvider({ userId, enabled, children }: { userId: string; enabled: boolean; children: ReactNode }) {
+  const [registry, setRegistry] = useLocalStorage<string[]>(`lt.registry.${userId}`, [])
+  const [activeContractId, setActiveContractIdRaw] = useLocalStorage<string | null>(`lt.activeContract.${userId}`, null)
+  const [runPick, setRunPick] = useLocalStorage<Record<string, string>>(`lt.activeRun.${userId}`, {})
 
   const [contracts, setContracts] = useState<Contract[]>([])
   const [missingIds, setMissingIds] = useState<string[]>([])
-  const [contractsLoading, setContractsLoading] = useState(registry.length > 0)
+  const [contractsLoading, setContractsLoading] = useState(enabled && registry.length > 0)
   const [ctick, setCtick] = useState(0)
 
   const registryKey = registry.join('|')
   useEffect(() => {
+    if (!enabled) return
     if (registry.length === 0) {
       setContracts([])
       setContractsLoading(false)
@@ -67,7 +72,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     })
     return () => ctrl.abort()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [registryKey, ctick])
+  }, [registryKey, ctick, enabled])
 
   const activeContract = contracts.find((c) => c.contract_id === activeContractId)
   // Auto-select first contract when none is active (or the active one vanished).
@@ -107,6 +112,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const [runsLoading, setRunsLoading] = useState(false)
   const [rtick, setRtick] = useState(0)
   useEffect(() => {
+    if (!enabled) return
     if (!activeContractId) {
       setRuns([])
       return
@@ -126,7 +132,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         setRunsLoading(false)
       })
     return () => ctrl.abort()
-  }, [activeContractId, rtick])
+  }, [activeContractId, rtick, enabled])
 
   const pickedRunId = activeContractId ? runPick[activeContractId] : undefined
   const activeRun = runs.find((r) => r.run_id === pickedRunId) ?? runs.find((r) => r.is_latest) ?? runs[0]

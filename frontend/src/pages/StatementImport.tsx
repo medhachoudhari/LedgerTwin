@@ -8,6 +8,7 @@ import { Button, ErrorState, Input, Panel, Select, SkeletonRows } from '../compo
 import { DataTable } from '../components/common/DataTable'
 import { ImportStatusBadge } from '../components/common/badges'
 import { useWorkspace } from '../context/WorkspaceContext'
+import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
 import { useAsync } from '../hooks/useAsync'
 import { useLocalStorage } from '../hooks/useLocalStorage'
@@ -42,6 +43,7 @@ async function readHeaders(file: File): Promise<string[]> {
 
 function ImportBody({ contractId }: { contractId: string }) {
   const toast = useToast()
+  const { canWrite } = useAuth()
   const [file, setFile] = useState<File | null>(null)
   const [mapping, setMapping] = useState<ColumnMapping>({})
   const [dateFormat, setDateFormat] = useState('%Y-%m-%d')
@@ -100,7 +102,7 @@ function ImportBody({ contractId }: { contractId: string }) {
   }, [contractId, bump])
 
   const strictErr = up.error instanceof ApiError && up.error.code === 'STRICT_IMPORT_VALIDATION_FAILED' ? up.error : undefined
-  const blocked = !file || !!fileProblem(file) || up.pending
+  const blocked = !file || !!fileProblem(file) || up.pending || !canWrite
 
   return (
     <div className="space-y-6">
@@ -108,7 +110,7 @@ function ImportBody({ contractId }: { contractId: string }) {
         <Panel eyebrow="Step 1" title="Upload lender statement" bodyClassName="space-y-4">
           <Dropzone file={file} onFile={setFile} disabled={up.pending} />
           {headers && (
-            <div className="rounded-md border border-hairline bg-white/70 p-3 text-xs">
+            <div className="rounded-md border border-hairline bg-soft/60 p-3 text-xs">
               <p className="eyebrow mb-1.5">Detected CSV columns</p>
               <div className="flex flex-wrap gap-1.5">
                 {headers.map((h) => <span key={h} className="mono-id rounded bg-soft px-1.5 py-0.5">{h}</span>)}
@@ -144,14 +146,14 @@ function ImportBody({ contractId }: { contractId: string }) {
           <Select label="Date format" value={dateFormat} onChange={(e) => setDateFormat(e.target.value)}>
             {DATE_FORMATS.map((d) => <option key={d.v} value={d.v}>{d.l}</option>)}
           </Select>
-          <label className="flex cursor-pointer items-start gap-3 rounded-md border border-hairline bg-white/60 p-3">
-            <input type="checkbox" checked={strict} onChange={(e) => setStrict(e.target.checked)} className="mt-0.5 h-4 w-4 accent-[#32292F]" />
+          <label className="flex cursor-pointer items-start gap-3 rounded-md border border-hairline bg-soft/60 p-3">
+            <input type="checkbox" checked={strict} onChange={(e) => setStrict(e.target.checked)} className="mt-0.5 h-4 w-4 accent-[#8FB9A5]" />
             <span>
               <span className="block text-sm font-medium text-wine">Strict mode</span>
               <span className="text-xs text-mauve-ink">Refuse the whole file if any row is invalid, instead of importing the valid rows.</span>
             </span>
           </label>
-          <details className="group rounded-md border border-hairline bg-white/60">
+          <details className="group rounded-md border border-hairline bg-soft/60">
             <summary className="cursor-pointer select-none px-3 py-2.5 text-sm font-medium text-wine">
               Column mapping <span className="text-xs font-normal text-mauve-ink">— if your headers differ</span>
             </summary>

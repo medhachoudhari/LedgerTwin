@@ -97,7 +97,7 @@ function Body({ contract }: { contract: Contract }) {
                 { key: 'exc', header: 'Discrepancies', align: 'right', compare: (a, b) => a.exception_count - b.exception_count, render: (r) => <span className="num">{r.exception_count}</span> },
                 { key: 'diff', header: 'Balance difference', align: 'right', hideBelow: 'sm', compare: (a, b) => compareDecimal(a.balance_difference, b.balance_difference), render: (r) => <Money value={r.balance_difference} currency={contract.currency} signed variance /> },
                 { key: 'done', header: 'Completed', hideBelow: 'md', compare: (a, b) => a.completed_at.localeCompare(b.completed_at), render: (r) => <span className="whitespace-nowrap text-xs">{formatDateTime(r.completed_at)}</span> },
-                { key: 'latest', header: '', render: (r) => (r.is_latest ? <span className="text-[0.68rem] font-semibold uppercase tracking-wider text-ok">Latest</span> : null) },
+                { key: 'latest', header: '', render: (r) => (r.is_latest ? <span className="text-[0.78rem] font-semibold uppercase tracking-wider text-ok">Latest</span> : null) },
               ]}
             />
           </Panel>

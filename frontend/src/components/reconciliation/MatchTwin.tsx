@@ -24,7 +24,7 @@ function Side({ kind, date, title, sub, amount, currency, empty }: { kind: 'expe
     return <div className="flex h-full min-h-14 items-center rounded border border-dashed border-hairline px-3 text-xs italic text-mauve">{empty}</div>
   }
   return (
-    <div className={`rounded border-l-2 px-3 py-1 ${kind === 'expected' ? 'border-rose bg-soft/30' : 'border-wine bg-white'}`}>
+    <div className={`rounded border-l-2 px-3 py-1 ${kind === 'expected' ? 'border-rose bg-soft/30' : 'border-sage bg-soft'}`}>
       <div className="flex items-baseline justify-between gap-3">
         <span className="whitespace-nowrap text-xs font-medium text-wine">{formatDate(date)}</span>
         <Money value={amount} currency={currency} className="text-sm font-semibold text-ink" />
@@ -133,7 +133,7 @@ export function MatchTwin({
         <EmptyState title="Nothing in this view" body="No matches fit the current tab and filters." />
       ) : (
         <div role="table" aria-label="Expected ledger versus lender transactions" className="space-y-1.5">
-          <div role="row" className="hidden grid-cols-[minmax(0,1fr)_13rem_minmax(0,1fr)] gap-3 px-1 text-[0.68rem] font-semibold uppercase tracking-[0.1em] text-mauve-ink md:grid">
+          <div role="row" className="hidden grid-cols-[minmax(0,1fr)_13rem_minmax(0,1fr)] gap-3 px-1 text-[0.78rem] font-semibold uppercase tracking-[0.1em] text-mauve-ink md:grid">
             <span role="columnheader">Expected ledger (Shadow)</span>
             <span role="columnheader" className="text-center">Match</span>
             <span role="columnheader">Lender statement (actual)</span>

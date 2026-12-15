@@ -8,6 +8,7 @@ import { Modal } from '../components/common/Overlays'
 import { Money } from '../components/common/Money'
 import { ContractForm } from '../components/contracts/ContractForm'
 import { useWorkspace } from '../context/WorkspaceContext'
+import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
 import { useMutation } from '../hooks/useMutation'
 import { describeError } from '../services/http'
@@ -18,6 +19,7 @@ export default function Contracts() {
   const { contracts, contractsLoading, activeContractId, setActiveContractId, registerContract, openContractById, missingIds, forgetContract } = useWorkspace()
   const toast = useToast()
   const nav = useNavigate()
+  const { canWrite } = useAuth()
   const [creating, setCreating] = useState(false)
   const [lookupId, setLookupId] = useState('')
   const lookup = useMutation((_s, id: string) => openContractById(id))
@@ -39,7 +41,7 @@ export default function Contracts() {
         title="Loan Contracts"
         lede="The contractual source of truth. LedgerTwin reconstructs the expected ledger from these terms alone — never from the lender’s statement."
         actions={
-          <Button variant="primary" icon={<Plus className="h-4 w-4" />} onClick={() => setCreating(true)}>
+          <Button variant="primary" icon={<Plus className="h-4 w-4" />} onClick={() => setCreating(true)} disabled={!canWrite} title={canWrite ? undefined : 'Your role is read-only'}>
             New contract
           </Button>
         }
@@ -63,7 +65,7 @@ export default function Contracts() {
                 { key: 'id', header: 'Contract', compare: (a, b) => a.contract_id.localeCompare(b.contract_id), render: (c) => (
                   <div>
                     <span className="mono-id font-medium text-wine">{c.contract_id}</span>
-                    {c.contract_id === activeContractId && <span className="ml-2 text-[0.68rem] font-semibold uppercase tracking-wider text-rose-deep">working</span>}
+                    {c.contract_id === activeContractId && <span className="ml-2 text-[0.78rem] font-semibold uppercase tracking-wider text-rose-deep">working</span>}
                   </div>
                 ) },
                 { key: 'principal', header: 'Principal', align: 'right', compare: (a, b) => compareDecimal(a.principal_amount, b.principal_amount), render: (c) => <Money value={c.principal_amount} currency={c.currency} /> },

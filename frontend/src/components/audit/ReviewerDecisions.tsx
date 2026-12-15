@@ -6,6 +6,7 @@ import { useMutation } from '../../hooks/useMutation'
 import { useLocalStorage } from '../../hooks/useLocalStorage'
 import { useToast } from '../../context/ToastContext'
 import { useConfirm } from '../common/Overlays'
+import { useAuth } from '../../context/AuthContext'
 import { Badge, Button, Input, Select, Textarea, type Tone } from '../common/ui'
 import { formatDateTime, humanize } from '../../utils/format'
 import type { ReviewerDecision, ReviewerDecisionStatus } from '../../types/api'
@@ -52,6 +53,7 @@ export function DecisionList({ decisions, empty }: { decisions: ReviewerDecision
 export function DecisionForm({ runId, exceptionId, onRecorded }: { runId: string; exceptionId?: string | null; onRecorded: (d: ReviewerDecision) => void }) {
   const toast = useToast()
   const confirm = useConfirm()
+  const { canWrite } = useAuth()
   const [reviewer, setReviewer] = useLocalStorage('lt.reviewer', '')
   const [status, setStatus] = useState<ReviewerDecisionStatus>('ACKNOWLEDGED')
   const [rationale, setRationale] = useState('')
@@ -97,7 +99,7 @@ export function DecisionForm({ runId, exceptionId, onRecorded }: { runId: string
   }
 
   return (
-    <form onSubmit={submit} noValidate className="space-y-3 rounded-md border border-hairline bg-white/70 p-4">
+    <form onSubmit={submit} noValidate className="space-y-3 rounded-md border border-hairline bg-soft/60 p-4">
       <p className="flex items-center gap-1.5 text-xs text-mauve-ink"><Lock className="h-3.5 w-3.5" aria-hidden /> Immutable — recorded decisions are never altered.</p>
       {serverErr && <div role="alert" className="rounded border border-crit/30 bg-crit-bg px-3 py-2 text-xs text-crit">{serverErr.issues.length ? serverErr.issues.map((i) => `${i.loc}: ${i.msg}`).join(' · ') : serverErr.message}</div>}
       <div className="grid gap-3 sm:grid-cols-2">
@@ -109,7 +111,7 @@ export function DecisionForm({ runId, exceptionId, onRecorded }: { runId: string
       <Textarea label="Rationale / remarks" required value={rationale} maxLength={1000} onChange={(e) => setRationale(e.target.value)} error={touched ? errs.rationale : undefined} hint={`${rationale.length}/1000`} />
       <Input label="Evidence note (optional)" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Reference to supporting document, email, ticket…" />
       <div className="flex justify-end">
-        <Button type="submit" variant="primary" loading={rec.pending}>Record decision</Button>
+        <Button type="submit" variant="primary" loading={rec.pending} disabled={!canWrite} title={canWrite ? undefined : 'Your role is read-only'}>Record decision</Button>
       </div>
     </form>
   )

@@ -4,6 +4,13 @@ import type { FieldIssue } from '../types/api'
 export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '')
 export const API_PREFIX = '/api/v1'
 
+type UnauthorizedHandler = () => void
+let onUnauthorized: UnauthorizedHandler | null = null
+/** The auth context registers a callback so an expired/revoked session returns the user to sign-in. */
+export function setUnauthorizedHandler(h: UnauthorizedHandler | null) {
+  onUnauthorized = h
+}
+
 export class ApiError extends Error {
   readonly status: number
   readonly code: string
@@ -61,7 +68,7 @@ export interface RequestOptions {
   query?: Record<string, string | number | boolean | null | undefined>
   json?: unknown
   form?: FormData
-  method?: 'GET' | 'POST'
+  method?: 'GET' | 'POST' | 'PATCH'
 }
 
 function buildUrl(path: string, query?: RequestOptions['query']): string {
@@ -88,7 +95,8 @@ export async function request<T>(path: string, opts: RequestOptions = {}): Promi
   }
   let res: Response
   try {
-    res = await fetch(buildUrl(path, query), { method, headers, body, signal })
+    // Same-origin by default (cookies sent automatically); 'include' only matters for a cross-origin base URL.
+    res = await fetch(buildUrl(path, query), { method, headers, body, signal, credentials: API_BASE_URL ? 'include' : 'same-origin' })
   } catch (e) {
     if (isAbortError(e)) throw e
     throw new ApiError(
@@ -97,7 +105,13 @@ export async function request<T>(path: string, opts: RequestOptions = {}): Promi
       'Cannot reach the LedgerTwin API. Check that the backend is running and the proxy target is correct.',
     )
   }
-  if (!res.ok) throw await toApiError(res)
+  if (!res.ok) {
+    const err = await toApiError(res)
+    // A rejected session on a protected call means the sign-in expired. Auth endpoints report their own errors.
+    if (err.status === 401 && !path.includes('/auth/') && onUnauthorized) onUnauthorized()
+    throw err
+  }
+  if (res.status === 204) return undefined as T
   return (await res.json()) as T
 }
 

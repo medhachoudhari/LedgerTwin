@@ -507,3 +507,24 @@ export interface FieldIssue {
   loc: string
   msg: string
 }
+
+// ---- Authentication ---------------------------------------------------------------------
+export type Role = 'viewer' | 'analyst' | 'admin'
+export interface User {
+  id: number
+  email: string
+  full_name: string
+  role: Role
+  is_active: boolean
+  created_at: IsoDateTime
+  last_login_at?: IsoDateTime | null
+}
+export interface AuthConfig {
+  auth_enforced: boolean
+  registration_enabled: boolean
+  min_password_length: number
+}
+export interface UserList {
+  total: number
+  users: User[]
+}

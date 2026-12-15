@@ -8,6 +8,7 @@ import { useConfirm } from '../components/common/Overlays'
 import { Money } from '../components/common/Money'
 import { useToast } from '../context/ToastContext'
 import { useWorkspace } from '../context/WorkspaceContext'
+import { useAuth } from '../context/AuthContext'
 import { useAsync } from '../hooks/useAsync'
 import { useMutation } from '../hooks/useMutation'
 import { api } from '../services/api'
@@ -44,6 +45,7 @@ function RunBody({ contractId }: { contractId: string }) {
   const confirm = useConfirm()
   const toast = useToast()
   const { activeContract } = useWorkspace()
+  const { canWrite } = useAuth()
   const [picked, setPicked] = useState<string | null>(null)
   const [type, setType] = useState('')
   const [q, setQ] = useState('')
@@ -105,7 +107,7 @@ function RunBody({ contractId }: { contractId: string }) {
           <Layers className="mr-1.5 inline h-4 w-4 text-rose-deep" aria-hidden />
           The Shadow Ledger is what <em>should</em> have happened under the contract — built without looking at the lender’s records.
         </p>
-        <Button variant="primary" icon={<RefreshCw className="h-4 w-4" />} loading={gen.pending} onClick={generate}>
+        <Button variant="primary" icon={<RefreshCw className="h-4 w-4" />} loading={gen.pending} onClick={generate} disabled={!canWrite} title={canWrite ? undefined : 'Your role is read-only'}>
           {runList.length ? 'Generate new run' : 'Generate Shadow Ledger'}
         </Button>
       </div>
@@ -163,8 +165,8 @@ function RunBody({ contractId }: { contractId: string }) {
                 <Panel eyebrow="Expected events" title="Expected ledger" bodyClassName="space-y-4">
                   <div className="flex flex-wrap items-center gap-2">
                     <FilterSelect label="Filter by event type" value={type} onChange={setType} allLabel="All event types" options={['DISBURSEMENT', 'SCHEDULED_EMI', 'CONTRACTUAL_FEE'].map((v) => ({ value: v, label: humanize(v) }))} />
-                    <label className="flex items-center gap-1.5 text-xs text-mauve-ink">From <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="h-9 rounded-md border border-hairline bg-white px-2 text-xs" aria-label="From date" /></label>
-                    <label className="flex items-center gap-1.5 text-xs text-mauve-ink">To <input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="h-9 rounded-md border border-hairline bg-white px-2 text-xs" aria-label="To date" /></label>
+                    <label className="flex items-center gap-1.5 text-xs text-mauve-ink">From <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="h-9 rounded-md border border-hairline bg-soft px-2 text-xs" aria-label="From date" /></label>
+                    <label className="flex items-center gap-1.5 text-xs text-mauve-ink">To <input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="h-9 rounded-md border border-hairline bg-soft px-2 text-xs" aria-label="To date" /></label>
                     <SearchInput value={q} onChange={setQ} placeholder="Search reference or description…" />
                     {(type || q || from || to) && <Button size="sm" variant="ghost" onClick={() => { setType(''); setQ(''); setFrom(''); setTo('') }}>Clear</Button>}
                     <span className="num ml-auto text-xs text-mauve-ink">{events.length} of {d.events.length} events</span>

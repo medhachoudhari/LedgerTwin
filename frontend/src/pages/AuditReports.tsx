@@ -109,7 +109,7 @@ function Body({ runId }: { runId: string }) {
 
       <div className="min-w-0 space-y-6">
         <header className="sheet relative overflow-hidden px-6 py-6 sm:px-8">
-          <div className="absolute inset-y-0 left-0 w-1.5 bg-wine" aria-hidden />
+          <div className="absolute inset-y-0 left-0 w-1.5 bg-sage" aria-hidden />
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <p className="eyebrow flex items-center gap-2"><ScrollText className="h-3.5 w-3.5" /> Explainable audit report</p>
@@ -134,7 +134,7 @@ function Body({ runId }: { runId: string }) {
         </div>
 
         <Block id="summary" n={1} title="Reconciliation summary">
-          <div className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3 xl:grid-cols-6">
+          <div className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3 2xl:grid-cols-6">
             <Stat label="Expected events" value={r.counts.total_expected_events ?? '—'} />
             <Stat label="Posted transactions" value={r.counts.total_posted_transactions ?? '—'} />
             <Stat label="Matched" value={r.counts.matched_count ?? '—'} tone="ok" />
@@ -206,7 +206,7 @@ function Body({ runId }: { runId: string }) {
 
         <Block id="balances" n={7} title="Closing balances">
           <div className="grid gap-6 lg:grid-cols-2">
-            <div className="rounded-md border border-hairline bg-white p-4">
+            <div className="rounded-md border border-hairline bg-soft p-4">
               <dl className="space-y-2 text-sm">
                 <div className="flex justify-between gap-4"><dt className="text-mauve-ink">Expected closing balance</dt><dd><Money value={sb.expected_closing_balance} currency={currency} className="text-base" /></dd></div>
                 <div className="flex justify-between gap-4"><dt className="text-mauve-ink">Reconstructed closing balance</dt><dd><Money value={sb.reconstructed_closing_balance} currency={currency} className="text-base" /></dd></div>
@@ -258,7 +258,7 @@ function Body({ runId }: { runId: string }) {
           <ol className="space-y-3 border-l border-rose/50 pl-5">
             {r.audit_trail.map((a) => (
               <li key={a.audit_id} className="relative">
-                <span className="absolute -left-[1.62rem] top-1.5 h-2.5 w-2.5 rounded-full border-2 border-paper bg-wine" aria-hidden />
+                <span className="absolute -left-[1.62rem] top-1.5 h-2.5 w-2.5 rounded-full border-2 border-paper bg-sage" aria-hidden />
                 <p className="flex flex-wrap items-center gap-2 text-xs"><Badge tone={a.stage === 'REVIEWER_DECISION' ? 'rose' : 'neutral'}>{humanize(a.stage)}</Badge><span className="text-mauve-ink">{formatDateTime(a.created_at)}</span><span className="mono-id text-mauve">{a.audit_id}</span></p>
                 <p className="mt-0.5 text-sm text-ink">{a.message}</p>
               </li>
