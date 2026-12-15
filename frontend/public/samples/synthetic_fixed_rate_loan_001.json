@@ -1,0 +1,25 @@
+{
+  "metadata": {
+    "dataset_type": "SYNTHETIC_GROUND_TRUTH",
+    "is_real_bank_record": false,
+    "purpose": "Phase 1 fixed-rate monthly amortising loan mathematical verification fixture",
+    "notes": "Synthetic contract only; not derived from Home Credit or real customer records."
+  },
+  "contract": {
+    "contract_id": "SYNTH-FIXED-INR-500K-36M",
+    "principal_amount": "500000.00",
+    "annual_interest_rate": "0.10",
+    "tenure_months": 36,
+    "disbursement_date": "2026-01-01",
+    "first_payment_date": "2026-02-01",
+    "payment_frequency": "MONTHLY",
+    "currency": "INR",
+    "day_count_convention": "EQUAL_MONTHLY",
+    "rounding_policy": {
+      "rounding_mode": "ROUND_HALF_UP",
+      "monetary_precision": 2
+    },
+    "payment_allocation_order": "FEES_INTEREST_PRINCIPAL",
+    "applicable_fees": []
+  }
+}

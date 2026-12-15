@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.config import Settings, get_settings
 from app.core.exceptions import (
+    AuthError,
     ContractAlreadyExistsError,
     ContractValidationError,
     LedgerTwinError,
@@ -74,6 +75,10 @@ def _register_exception_handlers(app: FastAPI) -> None:
             else status.HTTP_422_UNPROCESSABLE_CONTENT
         )
         return _error_response(status_code, exc)
+
+    @app.exception_handler(AuthError)
+    async def handle_auth_error(_request: Request, exc: AuthError) -> JSONResponse:
+        return _error_response(exc.status_code, exc)
 
     @app.exception_handler(ReconciliationError)
     async def handle_reconciliation_error(

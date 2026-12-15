@@ -94,3 +94,18 @@ class ReconciliationError(LedgerTwinError):
 
 class NotImplementedPhaseError(LedgerTwinError):
     """Raised by architectural stubs reserved for later implementation phases."""
+
+
+class AuthError(LedgerTwinError):
+    """Authentication / authorisation failure carrying its HTTP status code."""
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        status_code: int = 401,
+        error_code: str = "AUTHENTICATION_REQUIRED",
+        details: dict[str, Any] | None = None,
+    ) -> None:
+        super().__init__(message, error_code=error_code, details=details)
+        self.status_code = status_code
