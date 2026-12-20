@@ -5,7 +5,12 @@ from fastapi import APIRouter, Depends
 from app.routes.auth import router as auth_router
 from app.routes.contracts import router as contracts_router
 from app.routes.deps import enforce_access
+from app.routes.documents import contract_documents_router, documents_router
+from app.routes.floating_reconciliation import router as floating_reconciliation_router
+from app.routes.floating_report import router as floating_report_router
+from app.routes.floating import benchmarks_router, floating_ledger_router
 from app.routes.health import router as health_router
+from app.routes.rate_terms import router as rate_terms_router
 from app.routes.reconciliation import (
     contract_reconciliation_router,
     reconciliation_runs_router,
@@ -33,3 +38,10 @@ api_router.include_router(contract_shadow_ledger_router, dependencies=_protected
 api_router.include_router(shadow_ledger_runs_router, dependencies=_protected)
 api_router.include_router(contract_reconciliation_router, dependencies=_protected)
 api_router.include_router(reconciliation_runs_router, dependencies=_protected)
+api_router.include_router(benchmarks_router, dependencies=_protected)
+api_router.include_router(floating_ledger_router, dependencies=_protected)
+api_router.include_router(rate_terms_router, dependencies=_protected)
+api_router.include_router(floating_report_router, dependencies=_protected)
+api_router.include_router(contract_documents_router, dependencies=_protected)
+api_router.include_router(documents_router, dependencies=_protected)
+api_router.include_router(floating_reconciliation_router, dependencies=_protected)

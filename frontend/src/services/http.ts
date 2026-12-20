@@ -68,7 +68,7 @@ export interface RequestOptions {
   query?: Record<string, string | number | boolean | null | undefined>
   json?: unknown
   form?: FormData
-  method?: 'GET' | 'POST' | 'PATCH'
+  method?: 'GET' | 'POST' | 'PATCH' | 'PUT'
 }
 
 function buildUrl(path: string, query?: RequestOptions['query']): string {
@@ -121,4 +121,16 @@ export function describeError(e: unknown): string {
     return e.message
   }
   return e instanceof Error ? e.message : 'Unexpected error'
+}
+
+/** Fetches a file response with the session cookie and saves it (used for report downloads). */
+export async function downloadFile(path: string, filename: string, query?: RequestOptions['query']): Promise<void> {
+  const res = await fetch(buildUrl(path, query), { credentials: API_BASE_URL ? 'include' : 'same-origin' })
+  if (!res.ok) throw await toApiError(res)
+  const blob = await res.blob()
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(blob)
+  a.download = filename
+  a.click()
+  URL.revokeObjectURL(a.href)
 }

@@ -172,7 +172,7 @@ export function ContractForm({ onCreated, onCancel }: { onCreated: (c: Contract)
         <legend className="eyebrow mb-3">Contractual terms</legend>
         <Input label="Contract ID" required value={f.contract_id} onChange={(e) => set('contract_id', e.target.value)} error={err('contract_id')} placeholder="e.g. LN-2026-00417" className="sm:col-span-2" autoComplete="off" />
         <Input label="Principal amount" required inputMode="decimal" value={f.principal_amount} onChange={(e) => set('principal_amount', e.target.value)} error={err('principal_amount')} placeholder="500000.00" hint="Sent to the backend as an exact decimal string." />
-        <Input label="Annual interest rate (%)" required inputMode="decimal" value={f.ratePercent} onChange={(e) => set('ratePercent', e.target.value)} error={err('ratePercent') ?? serverFieldErrors['annual_interest_rate']} placeholder="10" hint="Converted to the fraction the API expects (10 → 0.10)." />
+        <Input label="Annual interest rate (%)" required inputMode="decimal" value={f.ratePercent} onChange={(e) => set('ratePercent', e.target.value)} error={err('ratePercent') ?? serverFieldErrors['annual_interest_rate']} placeholder="10" hint="Converted to the fraction the API expects (10 → 0.10). For a floating-rate loan enter the rate stated at sanction: it is informational only, and the floating calculation uses the benchmark and spread you confirm under Floating-Rate Verification." />
         <Input label="Tenure (months)" required inputMode="numeric" value={f.tenure_months} onChange={(e) => set('tenure_months', e.target.value)} error={err('tenure_months')} placeholder="36" />
         <Input label="Currency" required maxLength={3} value={f.currency} onChange={(e) => set('currency', e.target.value.toUpperCase())} error={err('currency')} />
         <Input label="Disbursement date" required type="date" value={f.disbursement_date} onChange={(e) => set('disbursement_date', e.target.value)} error={err('disbursement_date')} />
@@ -184,7 +184,7 @@ export function ContractForm({ onCreated, onCancel }: { onCreated: (c: Contract)
         <Select label="Payment frequency" value="MONTHLY" disabled hint="Only MONTHLY is implemented by the backend.">
           <option>Monthly</option>
         </Select>
-        <Select label="Day-count convention" value="EQUAL_MONTHLY" disabled hint="ACT/365, ACT/360 and 30/360 are rejected by the backend.">
+        <Select label="Day-count convention" value="EQUAL_MONTHLY" disabled hint="The fixed-rate engine supports only this convention. For a floating-rate loan the actual day count (ACT/365, ACT/360, 30/360) is set in its rate terms under Floating-Rate Verification.">
           <option>Equal monthly</option>
         </Select>
         <Select label="Rounding mode" value={f.rounding_mode} onChange={(e) => set('rounding_mode', e.target.value as RoundingMode)}>

@@ -16,6 +16,7 @@ const Reconciliation = lazy(() => import('./pages/Reconciliation'))
 const BalanceTimelinePage = lazy(() => import('./pages/BalanceTimelinePage'))
 const DiscrepancyExplorer = lazy(() => import('./pages/DiscrepancyExplorer'))
 const AuditReports = lazy(() => import('./pages/AuditReports'))
+const FloatingRate = lazy(() => import('./pages/FloatingRate'))
 const SettingsPage = lazy(() => import('./pages/Settings'))
 
 export default function App() {
@@ -40,6 +41,7 @@ export default function App() {
             <Route path="reconciliation/timeline" element={<BalanceTimelinePage />} />
             <Route path="discrepancies" element={<DiscrepancyExplorer />} />
             <Route path="audit" element={<AuditReports />} />
+            <Route path="floating-rate" element={<FloatingRate />} />
             <Route path="settings" element={<SettingsPage />} />
           </Route>
         </Route>

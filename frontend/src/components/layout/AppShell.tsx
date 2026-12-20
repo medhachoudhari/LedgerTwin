@@ -17,6 +17,7 @@ import {
   ShieldCheck,
   Upload,
   X,
+  TrendingDown,
   type LucideIcon,
 } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
@@ -44,6 +45,7 @@ export const NAV: NavItem[] = [
   { to: '/reconciliation/timeline', label: 'Balance Timeline', icon: LineChart },
   { to: '/discrepancies', label: 'Discrepancy Explorer', icon: ListChecks },
   { to: '/audit', label: 'Audit Reports', icon: ScrollText },
+  { to: '/floating-rate', label: 'Floating-Rate Verification', icon: TrendingDown },
 ]
 const ALL_TITLES: Array<[string, string]> = [...NAV.map((n): [string, string] => [n.to, n.label]), [ROUTES.settings, 'Settings']]
 

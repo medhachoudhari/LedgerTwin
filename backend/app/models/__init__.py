@@ -5,10 +5,20 @@ from app.models.amortization import (
     AmortizationScheduleRunRecord,
     ExpectedScheduleItemRecord,
 )
+from app.models.benchmark import BenchmarkRateRecord
+from app.models.documents import ContractDocumentRecord, DocumentExtractionRecord
 from app.models.loan_contract import (
     CalculationPolicyRecord,
     ContractFeeRecord,
     LoanContractRecord,
+)
+from app.models.rate_terms import (
+    AttributionRunRecord,
+    ContractRateTermsRecord,
+    FloatingAuditReportRecord,
+    FloatingLedgerRunRecord,
+    PaymentReconciliationRunRecord,
+    RateVerificationRunRecord,
 )
 from app.models.reconciliation import (
     AuditLogRecord,
@@ -27,9 +37,18 @@ __all__ = [
     "SessionRecord",
     "UserRecord",
     "AmortizationScheduleRunRecord",
+    "AttributionRunRecord",
     "AuditLogRecord",
+    "BenchmarkRateRecord",
     "CalculationPolicyRecord",
+    "ContractDocumentRecord",
+    "DocumentExtractionRecord",
     "ContractFeeRecord",
+    "ContractRateTermsRecord",
+    "FloatingAuditReportRecord",
+    "FloatingLedgerRunRecord",
+    "PaymentReconciliationRunRecord",
+    "RateVerificationRunRecord",
     "ExpectedScheduleItemRecord",
     "IngestionBatchRecord",
     "LoanContractRecord",

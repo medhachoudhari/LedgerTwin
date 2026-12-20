@@ -1,6 +1,7 @@
 # LedgerTwin
 
 **An Independent Loan-Ledger Reconstruction and Explainable Reconciliation System**
+*(extended with Contract-Grounded Floating-Rate Loan Verification and Explainable Discrepancy Attribution)*
 
 LedgerTwin is a student-level FinTech and audit analytics verification prototype. It independently reconstructs the expected repayment schedule and running balance of a loan (**Shadow Ledger**) directly from explicit contractual parameters and calculation-policy settings, reconstructs the dynamic actual loan ledger from posted transaction statements, and classifies financial discrepancies with full audit provenance.
 
@@ -8,7 +9,7 @@ LedgerTwin is a student-level FinTech and audit analytics verification prototype
 
 ---
 
-## Core Capabilities (Phases 0–4 Backend Complete)
+## Core Capabilities (Fixed-Rate Phases 0–4, Frontend, Floating-Rate Extension)
 
 Given explicit contractual terms and CSV transaction statements, LedgerTwin deterministically detects, reconstructs, and explains:
 
@@ -21,7 +22,19 @@ Given explicit contractual terms and CSV transaction statements, LedgerTwin dete
 - **Reversals, refunds & ambiguous adjustments** (`ORPHAN_REVERSAL`, `AMBIGUOUS_REVERSAL`, `UNMATCHED_REFUND`, `AMBIGUOUS_PRINCIPAL_ADJUSTMENT`)
 - **Outstanding balance mismatches** (`OUTSTANDING_BALANCE_MISMATCH` comparing reconstructed closing principal against Shadow Ledger baseline)
 
-**Supported Initial Loan Product:** Fixed-rate monthly amortising loan (`fixed_rate_amortising_loan`) under explicit `EQUAL_MONTHLY` interest convention.
+**Supported loan products:** fixed-rate monthly amortising loans (`EQUAL_MONTHLY`), and benchmark-linked (floating-rate) monthly amortising loans, which support `ACT_365`, `ACT_360`, `THIRTY_360` and `EQUAL_MONTHLY` interest with periodic resets.
+
+### Floating-Rate Verification (extension)
+
+For a benchmark-linked loan, LedgerTwin independently rebuilds what the contract and a **user-supplied, source-referenced benchmark history** support, and compares it with the lender's statement:
+
+- **Contract documents:** upload a loan agreement, sanction letter or KFS (text-layer PDF or `.txt`); candidate terms are proposed with exact quote, page and clause, and used only after a person accepts them. Missing terms are listed, never assumed, and calculations run only on confirmed terms.
+- **Independent floating-rate Shadow Ledger:** Decimal arithmetic, resets with reference lag, mid-period rate splits, EMI recalculation or tenure extension; never reads the statement; reproducible fingerprint.
+- **Verification:** interest per period against expected, a reset-by-reset check of whether the charged rate followed each contractual reset, possible delayed or missed rate transmission, and payments, fees, duplicates and balance with a three-way classification (contractually explained / requires clarification / unsupported by available evidence).
+- **Fault attribution:** competing explanations (delayed transmission, wrong spread or reset date, day count, rounding, balance offset, and combinations) each tested by full re-calculation, reported as fits with residuals, never as accusations or invented confidence scores.
+- **Impact and report:** verified differences kept separate from estimated scenarios; a hashed 12-section audit report (JSON / printable HTML) with missing evidence and recommended questions for the lender.
+
+See [docs/FLOATING_RATE_VERIFICATION.md](docs/FLOATING_RATE_VERIFICATION.md). **No benchmark or RBI data is bundled**, all tests use synthetic data, and results are possibilities to clarify with the lender, not legal advice.
 
 ---
 
@@ -33,7 +46,9 @@ Given explicit contractual terms and CSV transaction statements, LedgerTwin dete
 - **Pandas** + Python stdlib `csv` (CSV parsing with `dtype="string"` and strict `Decimal` coercion)
 - **Python `decimal.Decimal`** (strict arbitrary-precision decimal arithmetic; binary `float` rejected)
 - **Pydantic v2** & **pydantic-settings**
-- **Pytest** (120 passing unit, integration, API, and end-to-end evaluation tests)
+- **pypdf** (reads text-layer PDF contract documents)
+- **Pytest** (252 passing unit, integration, API, authorization and end-to-end tests) and **Vitest** (27 frontend unit tests)
+- **Frontend:** React 19, TypeScript, Vite, Tailwind (see `frontend/README.md`)
 
 ---
 
@@ -49,10 +64,15 @@ Given explicit contractual terms and CSV transaction statements, LedgerTwin dete
   - `DiscrepancyClassificationService`: Classifies all 14 `ExceptionType`s with `ExceptionSeverity`, `ExceptionConfidence`, neutral explanations, and balance-point/transaction provenance.
   - `AuditReportService`: Compiles `ExplainableAuditReport` preserving calculation history, policy snapshots, evidence, and append-only `ReviewerDecision` logs across `/api/v1/contracts/{contract_id}/reconcile` and `/api/v1/reconciliation/runs/{run_id}/...`.
 
+- **Phase 5 (Frontend & Authentication):** React single-page application and role-based sign-in (`docs/AUTHENTICATION.md`).
+- **Phase 6 (Floating-rate extension):** benchmark history, document upload with term proposals, confirmed rate terms, floating Shadow Ledger, interest and payment verification, fault attribution, impact analysis and audit report (`docs/FLOATING_RATE_VERIFICATION.md`). 59 API endpoints and 25 tables in total.
+
 ### Known Limitations & Deferred Work
-- **Frontend UI (Phase 5):** Standalone React frontend is deferred to the next stage.
-- **Unsupported Loan Conventions:** `ACT_365`, `ACT_360`, `THIRTY_360`, broken/odd-first-period interest, non-monthly frequencies, floating/step-rate loans, and automatic debit/credit polarity on `PRINCIPAL_ADJUSTMENT` CSV rows remain unsupported and are explicitly rejected or flagged for manual review.
-- **Scope:** Zero ML, OCR, LLM extraction, automated fraud scoring, or statutory audit certification.
+- **Fixed-rate engine:** `ACT_365`, `ACT_360`, `THIRTY_360`, broken/odd-first-period interest, non-monthly frequencies, step-rate loans, and automatic debit/credit polarity on `PRINCIPAL_ADJUSTMENT` CSV rows are unsupported there and are rejected or flagged for manual review. (The floating-rate engine supports the three day counts.)
+- **Floating-rate extension:** no OCR (scanned documents are not read); extraction is English pattern matching; reset notices are stored but not parsed; contingent fees are not generated from contract rules; the balance comparison is derived from matched payments unless the user supplies the lender's figure; no benchmark data is bundled.
+- **Data protection:** uploaded documents are stored unencrypted, any signed-in user can read them (no per-user ownership), and there is no delete endpoint.
+- **Validation:** tested on synthetic data only; no real-lender accuracy, performance or security assessment.
+- **Scope:** no machine learning, LLM extraction, automated fraud scoring or statutory audit certification.
 
 ---
 
@@ -73,7 +93,7 @@ Copy-Item .env.example .env
 Set-Location backend
 ..\.venv\Scripts\uvicorn.exe app.main:app --reload
 
-# 5. Run the full test suite from backend/ (120 tests)
+# 5. Run the full test suite from backend/ (252 tests)
 ..\.venv\Scripts\python.exe -m pytest
 ```
 
@@ -87,5 +107,7 @@ Set-Location backend
 - [Financial Calculation Policy](docs/FINANCIAL_CALCULATION_POLICY.md)
 - [Database Design](docs/DATABASE_DESIGN.md)
 - [Phase 4 Reconciliation Design](docs/PHASE4_RECONCILIATION_DESIGN.md)
+- [Authentication](docs/AUTHENTICATION.md)
+- [Floating-Rate Verification (extension)](docs/FLOATING_RATE_VERIFICATION.md)
 - [Development Roadmap](docs/DEVELOPMENT_ROADMAP.md)
 - [Testing Strategy](docs/TESTING_STRATEGY.md)

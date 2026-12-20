@@ -59,6 +59,7 @@ export default function ContractDetail() {
               ['/import', 'Import lender statement'],
               ['/shadow-ledger', 'Generate Shadow Ledger'],
               ['/reconciliation', 'Start a reconciliation'],
+              ['/floating-rate', 'Floating-rate verification'],
             ] as const).map(([to, label]) => (
               <Link key={to} to={to} onClick={() => setActiveContractId(contractId)}>
                 <Button variant="secondary" icon={<ArrowRight className="h-4 w-4" />}>{label}</Button>

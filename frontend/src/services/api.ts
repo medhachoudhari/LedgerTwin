@@ -28,6 +28,10 @@ import type {
   TransactionList,
   TransactionType,
 } from '../types/api'
+import type {
+  Attribution, BenchmarkHistory, PaymentReconciliation, DocType, DocumentDetail, DocumentMeta, DocumentText, RateTermsFromDocuments, BenchmarkImportResult, BenchmarkSummary, FloatingLedger, FloatingReport, Impact,
+  RateTerms, RateTermsRequest, RateTermsVersions, RateVerification,
+} from '../types/floating'
 import { API_PREFIX, request } from './http'
 
 type Sig = { signal?: AbortSignal }
@@ -128,4 +132,48 @@ export const api = {
       ...o,
       json: body,
     }),
+}
+
+export const floatingApi = {
+  listBenchmarks: (o: Sig = {}) => request<{ benchmarks: BenchmarkSummary[] }>(v1('/benchmarks'), o),
+  benchmarkHistory: (name: string, o: Sig = {}) => request<BenchmarkHistory>(v1(`/benchmarks/${enc(name)}/history`), o),
+  importBenchmarks: (file: File, o: Sig = {}) => {
+    const form = new FormData()
+    form.append('file', file)
+    return request<BenchmarkImportResult>(v1('/benchmarks/import'), { ...o, form })
+  },
+  getTerms: (id: string, o: Sig = {}) => request<RateTerms>(v1(`/contracts/${enc(id)}/rate-terms`), o),
+  saveTerms: (id: string, body: RateTermsRequest, o: Sig = {}) =>
+    request<RateTerms>(v1(`/contracts/${enc(id)}/rate-terms`), { ...o, method: 'PUT', json: body }),
+  termsVersions: (id: string, o: Sig = {}) => request<RateTermsVersions>(v1(`/contracts/${enc(id)}/rate-terms/versions`), o),
+  latestReport: (id: string, o: Sig = {}) => request<FloatingReport>(v1(`/contracts/${enc(id)}/floating-audit-report`), o),
+  confirmTerms: (id: string, o: Sig = {}) => request<RateTerms>(v1(`/contracts/${enc(id)}/rate-terms/confirm`), { ...o, method: 'POST' }),
+  generateLedger: (id: string, o: Sig = {}) =>
+    request<FloatingLedger>(v1(`/contracts/${enc(id)}/floating-ledger/generate`), { ...o, method: 'POST' }),
+  latestLedger: (id: string, o: Sig = {}) => request<FloatingLedger>(v1(`/contracts/${enc(id)}/floating-ledger`), o),
+  verify: (id: string, body: { as_of_date: string; amount_tolerance: string; rate_tolerance_bps: string; charge_window_days: number }, o: Sig = {}) =>
+    request<RateVerification>(v1(`/contracts/${enc(id)}/rate-verification`), { ...o, json: body }),
+  latestVerification: (id: string, o: Sig = {}) => request<RateVerification>(v1(`/contracts/${enc(id)}/rate-verification`), o),
+  reconcilePayments: (id: string, body: { as_of_date: string; lender_reported_outstanding?: string }, o: Sig = {}) =>
+    request<PaymentReconciliation>(v1(`/contracts/${enc(id)}/floating-reconciliation`), { ...o, json: body }),
+  latestPayments: (id: string, o: Sig = {}) => request<PaymentReconciliation>(v1(`/contracts/${enc(id)}/floating-reconciliation`), o),
+  attribute: (id: string, o: Sig = {}) => request<Attribution>(v1(`/contracts/${enc(id)}/fault-attribution`), { ...o, json: {} }),
+  latestAttribution: (id: string, o: Sig = {}) => request<Attribution>(v1(`/contracts/${enc(id)}/fault-attribution`), o),
+  impact: (id: string, o: Sig = {}) => request<Impact>(v1(`/contracts/${enc(id)}/financial-impact`), o),
+  generateReport: (id: string, o: Sig = {}) => request<FloatingReport>(v1(`/contracts/${enc(id)}/floating-audit-report`), { ...o, method: 'POST' }),
+  listDocuments: (id: string, o: Sig = {}) => request<{ documents: DocumentMeta[] }>(v1(`/contracts/${enc(id)}/documents`), o),
+  uploadDocument: (id: string, file: File, docType: DocType, o: Sig = {}) => {
+    const form = new FormData()
+    form.append('file', file)
+    form.append('doc_type', docType)
+    return request<DocumentDetail>(v1(`/contracts/${enc(id)}/documents`), { ...o, form })
+  },
+  getDocument: (docId: string, o: Sig = {}) => request<DocumentDetail>(v1(`/documents/${enc(docId)}`), o),
+  documentText: (docId: string, o: Sig = {}) => request<DocumentText>(v1(`/documents/${enc(docId)}/text`), o),
+  documentFilePath: (docId: string) => v1(`/documents/${enc(docId)}/file`),
+  decide: (extractionId: string, body: { action: 'ACCEPT' | 'REJECT'; value?: string }, o: Sig = {}) =>
+    request<{ decision: string; value: string }>(v1(`/documents/extractions/${enc(extractionId)}/decision`), { ...o, json: body }),
+  applyDocuments: (id: string, o: Sig = {}) =>
+    request<RateTermsFromDocuments>(v1(`/contracts/${enc(id)}/rate-terms/from-documents`), { ...o, method: 'POST' }),
+  reportPath: (id: string) => v1(`/contracts/${enc(id)}/floating-audit-report`),
 }
