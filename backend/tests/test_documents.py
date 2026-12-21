@@ -126,10 +126,25 @@ def test_pdf_without_text_layer_is_reported_not_guessed():
     assert not t.has_text
 
 
-@pytest.mark.parametrize("name,data,code", [
-    ("a.txt", b"", "DOCUMENT_INVALID"), ("a.docx", b"x", "DOCUMENT_TYPE_UNSUPPORTED"), ("a.txt", b"\xff\xfe\x00bad", "DOCUMENT_INVALID"),
-    ("a.pdf", b"not a pdf", "DOCUMENT_INVALID"), ("a.pdf", b"%PDF-1.4\ntruncated", "DOCUMENT_UNREADABLE"),
-    ("a.txt", b"x" * (10 * 1024 * 1024 + 1), "DOCUMENT_TOO_LARGE")])
+@pytest.mark.parametrize(
+    "name,data,code",
+    [
+        ("a.txt", b"", "DOCUMENT_INVALID"),
+        ("a.docx", b"x", "DOCUMENT_TYPE_UNSUPPORTED"),
+        ("a.txt", b"\xff\xfe\x00bad", "DOCUMENT_INVALID"),
+        ("a.pdf", b"not a pdf", "DOCUMENT_INVALID"),
+        ("a.pdf", b"%PDF-1.4\ntruncated", "DOCUMENT_UNREADABLE"),
+        ("a.txt", b"x" * (10 * 1024 * 1024 + 1), "DOCUMENT_TOO_LARGE"),
+    ],
+    ids=[
+        "empty-txt",
+        "unsupported-docx",
+        "invalid-utf8-txt",
+        "fake-pdf",
+        "truncated-pdf",
+        "oversized-10mb-txt",
+    ],
+)
 def test_bad_files_are_refused_with_a_reason(name, data, code):
     with pytest.raises(ContractValidationError) as e:
         extract_text(name, data)
