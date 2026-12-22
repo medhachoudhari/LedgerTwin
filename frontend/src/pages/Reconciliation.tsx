@@ -6,6 +6,7 @@ import { RequireContract } from '../components/layout/Guards'
 import { RunConfigForm } from '../components/reconciliation/RunConfigForm'
 import { RunSummary } from '../components/reconciliation/RunSummary'
 import { MatchTwin } from '../components/reconciliation/MatchTwin'
+import { FaultDebuggerPanel } from '../components/reconciliation/FaultDebuggerPanel'
 import { Button, EmptyState, ErrorState, Panel, SkeletonRows } from '../components/common/ui'
 import { StatusBadge } from '../components/common/badges'
 import { DataTable } from '../components/common/DataTable'
@@ -80,6 +81,7 @@ function Body({ contract }: { contract: Contract }) {
                   loadingLookups={bundle.lookupsLoading}
                 />
               </Panel>
+              <FaultDebuggerPanel loanId={contract.contract_id} currency={contract.currency} />
             </>
           )}
           <Panel eyebrow="History" title="Reconciliation runs" bodyClassName="!px-4 sm:!px-5">

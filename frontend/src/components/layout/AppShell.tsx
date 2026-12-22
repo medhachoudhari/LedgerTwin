@@ -3,9 +3,11 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-do
 import {
   ChevronDown,
   ChevronRight,
+  Cpu,
   FileStack,
   FileText,
   GitCompareArrows,
+  Landmark,
   Layers,
   LayoutDashboard,
   LineChart,
@@ -47,6 +49,8 @@ export const NAV: NavItem[] = [
   { to: '/discrepancies', label: 'Discrepancy Explorer', icon: ListChecks },
   { to: '/audit', label: 'Audit Reports', icon: ScrollText },
   { to: '/floating-rate', label: 'Floating-Rate Verification', icon: TrendingDown },
+  { to: '/rules', label: 'Rule Workbench & Z3', icon: Cpu },
+  { to: '/colending', label: 'Co-Lending Quad-Twin', icon: Landmark },
   { to: '/borrower', label: 'Borrower Mode', icon: Wallet },
 ]
 const ALL_TITLES: Array<[string, string]> = [...NAV.map((n): [string, string] => [n.to, n.label]), [ROUTES.settings, 'Settings']]

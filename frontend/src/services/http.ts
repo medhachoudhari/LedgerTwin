@@ -123,10 +123,42 @@ export function describeError(e: unknown): string {
   return e instanceof Error ? e.message : 'Unexpected error'
 }
 
-/** Fetches a file response with the session cookie and saves it (used for report downloads). */
-export async function downloadFile(path: string, filename: string, query?: RequestOptions['query']): Promise<void> {
-  const res = await fetch(buildUrl(path, query), { credentials: API_BASE_URL ? 'include' : 'same-origin' })
-  if (!res.ok) throw await toApiError(res)
+/** Fetches a file response with the session cookie and saves it (used for report & ZIP downloads). */
+export async function downloadFile(
+  path: string,
+  filename: string,
+  query?: RequestOptions['query'],
+  opts?: { method?: 'GET' | 'POST'; json?: unknown; signal?: AbortSignal },
+): Promise<void> {
+  const method = opts?.method ?? 'GET'
+  const headers: Record<string, string> = {}
+  let body: BodyInit | undefined
+  if (opts?.json !== undefined) {
+    headers['Content-Type'] = 'application/json'
+    body = JSON.stringify(opts.json)
+  }
+  let res: Response
+  try {
+    res = await fetch(buildUrl(path, query), {
+      method,
+      headers,
+      body,
+      signal: opts?.signal,
+      credentials: API_BASE_URL ? 'include' : 'same-origin',
+    })
+  } catch (e) {
+    if (isAbortError(e)) throw e
+    throw new ApiError(
+      0,
+      'NETWORK_ERROR',
+      'Cannot reach the LedgerTwin API. Check that the backend is running and the proxy target is correct.',
+    )
+  }
+  if (!res.ok) {
+    const err = await toApiError(res)
+    if (err.status === 401 && !path.includes('/auth/') && onUnauthorized) onUnauthorized()
+    throw err
+  }
   const blob = await res.blob()
   const a = document.createElement('a')
   a.href = URL.createObjectURL(blob)

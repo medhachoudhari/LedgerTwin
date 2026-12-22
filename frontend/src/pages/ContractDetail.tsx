@@ -1,21 +1,29 @@
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, Trash2 } from 'lucide-react'
+import { ArrowLeft, ArrowRight, FileArchive, Trash2 } from 'lucide-react'
 import { PageHeader } from '../components/layout/PageHeader'
 import { Button, ErrorState, SkeletonRows } from '../components/common/ui'
 import { ContractTerms, FeesPanel, PolicyPanel } from '../components/contracts/ContractSummary'
 import { useAsync } from '../hooks/useAsync'
-import { api } from '../services/api'
+import { useMutation } from '../hooks/useMutation'
+import { api, evidencePackApi } from '../services/api'
 import { useWorkspace } from '../context/WorkspaceContext'
+import { useAuth } from '../context/AuthContext'
 import { useConfirm } from '../components/common/Overlays'
 import { useToast } from '../context/ToastContext'
 
 export default function ContractDetail() {
   const { contractId = '' } = useParams()
   const { setActiveContractId, activeContractId, forgetContract } = useWorkspace()
+  const { canWrite } = useAuth()
   const confirm = useConfirm()
   const toast = useToast()
   const nav = useNavigate()
   const { data, error, loading, reload } = useAsync((s) => api.getContract(contractId, { signal: s }), [contractId])
+  const packMut = useMutation((signal) => evidencePackApi.download(contractId, { signal }))
+  const downloadPack = async () => {
+    const ok = await packMut.run()
+    if (ok) toast.success('Evidence Pack downloaded', `${contractId}_evidence_pack.zip`)
+  }
 
   const forget = async () => {
     const ok = await confirm({
@@ -40,6 +48,7 @@ export default function ContractDetail() {
         actions={
           <>
             <Link to="/contracts"><Button variant="ghost" icon={<ArrowLeft className="h-4 w-4" />}>All contracts</Button></Link>
+            {data && <Button variant="secondary" icon={<FileArchive className="h-4 w-4" />} loading={packMut.pending} disabled={!canWrite} onClick={downloadPack}>Download Evidence Pack (ZIP)</Button>}
             {activeContractId !== contractId && data && <Button onClick={() => setActiveContractId(contractId)}>Set as working contract</Button>}
             <Button variant="ghost" icon={<Trash2 className="h-4 w-4" />} onClick={forget}>Remove</Button>
           </>

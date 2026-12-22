@@ -40,7 +40,18 @@ import type {
   KFSCheckRequest,
   KFSCheckResponse,
 } from '../types/borrower'
-import { API_PREFIX, request } from './http'
+import type {
+  CoLendingReconcileRequest,
+  CoLendingReconcileResponse,
+  FaultDebugRequest,
+  FaultDebugResponse,
+  RuleClauseCreateRequest,
+  RulePackApproveRequest,
+  RulePackCreateRequest,
+  RulePackResponse,
+  RuleVerifyResponse,
+} from '../types/rules'
+import { API_PREFIX, downloadFile, request } from './http'
 
 type Sig = { signal?: AbortSignal }
 const v1 = (p: string) => `${API_PREFIX}${p}`
@@ -193,4 +204,35 @@ export const borrowerApi = {
     request<KFSCheckResponse>(v1('/borrower/kfs-check'), { ...o, json: body }),
   foreclosureEstimate: (body: ForeclosureEstimateRequest, o: Sig = {}) =>
     request<ForeclosureEstimateResponse>(v1('/borrower/foreclosure-estimate'), { ...o, json: body }),
+}
+
+export const rulesApi = {
+  createPack: (body: RulePackCreateRequest, o: Sig = {}) =>
+    request<RulePackResponse>(v1('/rules/packs'), { ...o, json: body }),
+  addClause: (packId: string, body: RuleClauseCreateRequest, o: Sig = {}) =>
+    request<RulePackResponse>(v1(`/rules/packs/${enc(packId)}/clauses`), { ...o, json: body }),
+  verifyPack: (packId: string, o: Sig = {}) =>
+    request<RuleVerifyResponse>(v1(`/rules/packs/${enc(packId)}/verify`), { ...o, method: 'POST' }),
+  approvePack: (packId: string, body: RulePackApproveRequest, o: Sig = {}) =>
+    request<RulePackResponse>(v1(`/rules/packs/${enc(packId)}/approve`), { ...o, json: body }),
+}
+
+export const colendingApi = {
+  reconcile: (body: CoLendingReconcileRequest, o: Sig = {}) =>
+    request<CoLendingReconcileResponse>(v1('/colending/reconcile'), { ...o, json: body }),
+}
+
+export const faultDebugApi = {
+  debugLoan: (loanId: string, body: FaultDebugRequest = {}, o: Sig = {}) =>
+    request<FaultDebugResponse>(v1(`/reconcile/${enc(loanId)}/fault-debug`), { ...o, json: body }),
+}
+
+export const evidencePackApi = {
+  download: async (loanId: string, o: Sig = {}): Promise<boolean> => {
+    await downloadFile(v1(`/reports/${enc(loanId)}/evidence-pack`), `${loanId}_evidence_pack.zip`, undefined, {
+      method: 'POST',
+      signal: o.signal,
+    })
+    return true
+  },
 }

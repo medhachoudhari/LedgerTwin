@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { Download, FilePlus2, Printer, ScrollText } from 'lucide-react'
+import { Download, FileArchive, FilePlus2, Printer, ScrollText } from 'lucide-react'
 import { PageHeader } from '../components/layout/PageHeader'
 import { RequireRun } from '../components/layout/Guards'
 import { Badge, Button, ErrorState, KeyValue, Panel, SkeletonRows, Stat } from '../components/common/ui'
@@ -10,13 +10,16 @@ import { Money } from '../components/common/Money'
 import { StatusBadge, SeverityBadge, ConfidenceBadge } from '../components/common/badges'
 import { useConfirm } from '../components/common/Overlays'
 import { DecisionBadge, DecisionForm, DecisionList } from '../components/audit/ReviewerDecisions'
+import { FaultDebuggerPanel } from '../components/reconciliation/FaultDebuggerPanel'
 import { ContractTerms } from '../components/contracts/ContractSummary'
 import { CHART, axisProps } from '../components/common/chartTheme'
 import { useWorkspace } from '../context/WorkspaceContext'
+import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
 import { useAsync } from '../hooks/useAsync'
 import { useMutation } from '../hooks/useMutation'
-import { api } from '../services/api'
+import { api, evidencePackApi } from '../services/api'
+import { describeError } from '../services/http'
 import { compareDecimal } from '../utils/decimal'
 import { typeLabel, NEUTRAL_NOTICE } from '../utils/exceptionCopy'
 import { formatDate, formatDateTime, humanize } from '../utils/format'
@@ -50,6 +53,7 @@ function Block({ id, n, title, children, actions }: { id: string; n: number; tit
 
 function Body({ runId }: { runId: string }) {
   const { activeContract, reloadRuns } = useWorkspace()
+  const { canWrite } = useAuth()
   const confirm = useConfirm()
   const toast = useToast()
   const report = useAsync((s) => api.getAuditReport(runId, false, { signal: s }), [runId])
@@ -61,6 +65,12 @@ function Body({ runId }: { runId: string }) {
   const [dlg, setDlg] = useState(0)
 
   const record = useMutation((signal) => api.getAuditReport(runId, true, { signal }))
+  const packMut = useMutation((signal, loanId: string) => evidencePackApi.download(loanId, { signal }))
+  const downloadEvidencePack = async () => {
+    if (!r) return
+    const ok = await packMut.run(r.contract_id)
+    if (ok) toast.success('Evidence Pack downloaded', `${r.contract_id}_evidence_pack.zip`)
+  }
   const recordEvent = async () => {
     const ok = await confirm({
       title: 'Record report generation in the audit trail?',
@@ -127,11 +137,17 @@ function Body({ runId }: { runId: string }) {
         </header>
 
         <div className="no-print flex flex-wrap gap-2">
+          <Button variant="primary" icon={<FileArchive className="h-4 w-4" />} loading={packMut.pending} disabled={!canWrite} onClick={downloadEvidencePack}>Download Evidence Pack (ZIP)</Button>
           <Button icon={<Download className="h-4 w-4" />} onClick={download}>Download report JSON</Button>
           <Button icon={<Printer className="h-4 w-4" />} onClick={() => window.print()}>Print / save as PDF</Button>
           <Button icon={<FilePlus2 className="h-4 w-4" />} loading={record.pending} onClick={recordEvent}>Record generation in audit trail</Button>
-          <span className="self-center text-xs text-mauve-ink">JSON is the backend response exactly as served; PDF uses your browser’s print dialog.</span>
+          <span className="self-center text-xs text-mauve-ink">ZIP packs MCA Rule 11(g) manifest, hash-chained edit log, report &amp; draft refund CSV.</span>
         </div>
+        {Boolean(packMut.error) && (
+          <p role="alert" className="no-print rounded border border-crit/30 bg-crit-bg px-3 py-2 text-xs text-crit">
+            {describeError(packMut.error)}
+          </p>
+        )}
 
         <Block id="summary" n={1} title="Reconciliation summary">
           <div className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3 2xl:grid-cols-6">
@@ -245,6 +261,10 @@ function Body({ runId }: { runId: string }) {
             { key: 'm', header: 'Match', hideBelow: 'lg', render: (e) => <span className="mono-id">{e.evidence.match_id ?? '—'}</span> },
           ]} />
         </Block>
+
+        <div className="no-print">
+          <FaultDebuggerPanel loanId={r.contract_id} currency={currency} />
+        </div>
 
         <Block id="decisions" n={10} title="Reviewer decisions">
           <DecisionSummary report={r} />

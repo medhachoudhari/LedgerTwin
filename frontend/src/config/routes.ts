@@ -6,6 +6,8 @@ export const ROUTES = {
   home: '/',
   app: '/dashboard',
   borrower: '/borrower',
+  rules: '/rules',
+  colending: '/colending',
   signIn: '/login',
   signUp: '/register',
   forgotPassword: '/forgot-password',
