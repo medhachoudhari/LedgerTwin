@@ -37,6 +37,17 @@ def require_admin(user: UserRecord = Depends(get_current_user)) -> UserRecord:
     return user
 
 
+def enforce_signed_in(
+    user: UserRecord | None = Depends(get_optional_user),
+    settings: Settings = Depends(get_settings),
+) -> None:
+    """Require an authenticated user when auth is enforced (read-only/stateless routes)."""
+    if not settings.auth_enforced:
+        return
+    if user is None:
+        raise AuthError("Sign in to continue.", status_code=401, error_code="AUTHENTICATION_REQUIRED")
+
+
 def enforce_access(
     request: Request,
     user: UserRecord | None = Depends(get_optional_user),

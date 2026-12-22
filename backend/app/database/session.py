@@ -16,20 +16,35 @@ def _configure_sqlite_pragmas(dbapi_connection: Any, _connection_record: Any) ->
     cursor.close()
 
 
+def normalize_database_url(database_url: str) -> str:
+    """Normalize PostgreSQL URLs to use psycopg v3 while preserving SQLite URLs."""
+    url = database_url.strip()
+    if url.startswith("postgres://"):
+        return "postgresql+psycopg://" + url[len("postgres://"):]
+    if url.startswith("postgresql://"):
+        return "postgresql+psycopg://" + url[len("postgresql://"):]
+    return url
+
+
 def create_db_engine(settings: Settings | None = None) -> Engine:
-    """Create a SQLAlchemy 2.x Engine from application settings."""
+    """Create a SQLAlchemy 2.x Engine from application settings (SQLite or PostgreSQL)."""
     cfg = settings or get_settings()
+    url = normalize_database_url(cfg.database_url)
     connect_args: dict[str, Any] = {}
-    if cfg.database_url.startswith("sqlite"):
+    engine_kwargs: dict[str, Any] = {}
+    if url.startswith("sqlite"):
         connect_args["check_same_thread"] = False
+    else:
+        engine_kwargs["pool_pre_ping"] = True
 
     db_engine = create_engine(
-        cfg.database_url,
+        url,
         echo=cfg.database_echo,
         future=True,
         connect_args=connect_args,
+        **engine_kwargs,
     )
-    if cfg.database_url.startswith("sqlite"):
+    if url.startswith("sqlite"):
         event.listen(db_engine, "connect", _configure_sqlite_pragmas)
     return db_engine
 

@@ -11,8 +11,10 @@ from app.core.config import (
     get_settings,
 )
 from app.database.session import get_db
+from app.models.auth import UserRecord
 from app.models.amortization import AmortizationScheduleRunRecord
 from app.models.loan_contract import LoanContractRecord
+from app.routes.deps import get_optional_user
 from app.schemas.amortization import (
     AmortizationScheduleResponse,
     ScheduleItemResponse,
@@ -117,6 +119,7 @@ def create_contract(
     payload: ContractCreateRequest,
     db: Session = Depends(get_db),
     settings: Settings = Depends(get_settings),
+    user: UserRecord | None = Depends(get_optional_user),
 ) -> ContractResponse:
     """Validate explicit loan contract parameters and persist the contract + policy."""
     validator = ContractValidationService()
@@ -152,6 +155,7 @@ def create_contract(
         grace_period_days=settings.default_grace_period_days,
         amount_tolerance=settings.default_amount_tolerance,
         date_tolerance_days=settings.default_date_tolerance_days,
+        actor_id=user.email if user else "system",
     )
     return _to_contract_response(record)
 

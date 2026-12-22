@@ -18,6 +18,7 @@ from app.database.schema import ensure_schema, schema_drift
 NEW_TABLES = {
     "benchmark_rates", "contract_rate_terms", "floating_ledger_runs", "rate_verification_runs", "attribution_runs",
     "payment_reconciliation_runs", "floating_audit_reports", "contract_documents", "document_extractions",
+    "audit_edit_logs", "normalized_events", "rule_packs", "rule_clauses", "colending_reconciliations",
 }
 
 
@@ -28,8 +29,8 @@ def engine_for(tmp_path: Path, name: str = "s.db"):
 def test_fresh_database_gets_every_table_and_upgrade_is_idempotent(tmp_path):
     eng = engine_for(tmp_path)
     first = ensure_schema(eng)
-    assert len(Base.metadata.sorted_tables) == 25 and NEW_TABLES <= {t.name for t in Base.metadata.sorted_tables}
-    assert sum(c.startswith("created table") for c in first) == 25
+    assert len(Base.metadata.sorted_tables) == 30 and NEW_TABLES <= {t.name for t in Base.metadata.sorted_tables}
+    assert sum(c.startswith("created table") for c in first) == 30
     assert ensure_schema(eng) == [] and schema_drift(eng) == []
 
 

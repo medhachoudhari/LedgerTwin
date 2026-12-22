@@ -20,10 +20,11 @@ class PrecisionDecimal(TypeDecorator[Decimal]):
     impl = String(64)
     cache_ok = True
 
-    def __init__(self, precision: int = 18, scale: int = 6) -> None:
+    def __init__(self, precision: int = 18, scale: int = 6, length: int | None = None) -> None:
         super().__init__()
         self.precision = precision
         self.scale = scale
+        self.length = length
 
     def load_dialect_impl(self, dialect: Dialect) -> Any:
         """Select native NUMERIC on supporting dialects and lossless String on SQLite."""

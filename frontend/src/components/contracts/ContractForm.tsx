@@ -1,7 +1,7 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Plus, Trash2, Wand2 } from 'lucide-react'
 import { api } from '../../services/api'
-import { ApiError } from '../../services/http'
+import { ApiError, describeError } from '../../services/http'
 import { useMutation } from '../../hooks/useMutation'
 import { isDecimalString, compareDecimal, percentToFraction, fractionToPercent } from '../../utils/decimal'
 import type { Contract, ContractCreateRequest, DayCountConvention, FeeType, PaymentAllocationOrder, RoundingMode } from '../../types/api'
@@ -62,6 +62,10 @@ function validate(f: FormState): Errors {
   if (!f.disbursement_date) e.disbursement_date = 'Required.'
   if (!f.first_payment_date) e.first_payment_date = 'Required.'
   else if (f.disbursement_date && f.first_payment_date <= f.disbursement_date) e.first_payment_date = 'Must be after the disbursement date.'
+  else if (f.disbursement_date) {
+    const gapDays = Math.round((Date.parse(`${f.first_payment_date}T00:00:00Z`) - Date.parse(`${f.disbursement_date}T00:00:00Z`)) / 86_400_000)
+    if (gapDays > 366) e.first_payment_date = 'First payment date cannot be more than 366 days after disbursement.'
+  }
   if (!/^[A-Za-z]{3}$/.test(f.currency)) e.currency = 'Three-letter code, e.g. INR.'
   const p = Number(f.monetary_precision)
   if (!/^\d+$/.test(f.monetary_precision) || p < 0 || p > 6) e.monetary_precision = 'Integer 0 to 6.'
@@ -72,9 +76,19 @@ function validate(f: FormState): Errors {
   return e
 }
 
-export function ContractForm({ onCreated, onCancel }: { onCreated: (c: Contract) => void; onCancel: () => void }) {
+export function ContractForm({
+  onCreated,
+  onCancel,
+  onOpenExisting,
+}: {
+  onCreated: (c: Contract) => void
+  onCancel: () => void
+  onOpenExisting?: (contractId: string) => Promise<void>
+}) {
   const [f, setF] = useState<FormState>(EMPTY)
   const [touched, setTouched] = useState(false)
+  const [openingExisting, setOpeningExisting] = useState(false)
+  const formRef = useRef<HTMLFormElement>(null)
   const errors = useMemo(() => validate(f), [f])
   const set = <K extends keyof FormState>(k: K, v: FormState[K]) => setF((s) => ({ ...s, [k]: v }))
 
@@ -86,11 +100,25 @@ export function ContractForm({ onCreated, onCancel }: { onCreated: (c: Contract)
     serverFieldErrors[i.loc.replace('annual_interest_rate', 'ratePercent')] = i.msg
   })
   const err = (k: string) => (touched ? errors[k] : undefined) ?? serverFieldErrors[k]
+  const validationMessages = touched ? Object.values(errors) : []
+
+  useEffect(() => {
+    if (!create.error) return
+    const field = formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')
+    field?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }, [create.error])
 
   const submit = async (ev: React.FormEvent) => {
     ev.preventDefault()
     setTouched(true)
-    if (Object.keys(errors).length) return
+    if (Object.keys(errors).length) {
+      requestAnimationFrame(() => {
+        const field = formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')
+        field?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+        field?.focus()
+      })
+      return
+    }
     const body: ContractCreateRequest = {
       contract_id: f.contract_id.trim(),
       principal_amount: f.principal_amount.trim(),
@@ -140,23 +168,20 @@ export function ContractForm({ onCreated, onCancel }: { onCreated: (c: Contract)
     }
   }
 
-  return (
-    <form onSubmit={submit} noValidate className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-dashed border-rose/60 bg-soft/40 px-3 py-2 text-xs text-mauve-ink">
-        <span>Every term is explicit — LedgerTwin never substitutes silent defaults for contractual terms.</span>
-        <button type="button" onClick={prefill} className="inline-flex items-center gap-1 font-medium text-rose-deep hover:underline">
-          <Wand2 className="h-3.5 w-3.5" /> Prefill synthetic sample
-        </button>
-      </div>
+  const openExisting = async () => {
+    if (!onOpenExisting || !f.contract_id.trim()) return
+    setOpeningExisting(true)
+    try {
+      await onOpenExisting(f.contract_id.trim())
+    } finally {
+      setOpeningExisting(false)
+    }
+  }
 
-      {serverErr && !serverErr.issues.length && (
-        <div role="alert" className="rounded-md border border-crit/30 bg-crit-bg px-3 py-2 text-sm text-crit">
-          {serverErr.message}
-          {serverErr.code === 'CONTRACT_ALREADY_EXISTS' && ' Choose a different contract ID, or open the existing one by ID.'}
-        </div>
-      )}
-      {serverErr && serverErr.issues.length > 0 && (
-        <div role="alert" className="rounded-md border border-crit/30 bg-crit-bg px-3 py-2 text-sm text-crit">
+  const errorBanner = create.error ? (
+    <div role="alert" className="rounded-md border border-crit/30 bg-crit-bg px-3 py-2 text-sm text-crit">
+      {serverErr && serverErr.issues.length > 0 ? (
+        <>
           The backend rejected this contract:
           <ul className="mt-1 list-disc pl-5 text-xs">
             {serverErr.issues.map((i, k) => (
@@ -165,8 +190,38 @@ export function ContractForm({ onCreated, onCancel }: { onCreated: (c: Contract)
               </li>
             ))}
           </ul>
+        </>
+      ) : (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span>
+            {describeError(create.error)}
+            {serverErr?.code === 'CONTRACT_ALREADY_EXISTS' &&
+              ' Choose a different contract ID, or open the existing contract directly.'}
+          </span>
+          {serverErr?.code === 'CONTRACT_ALREADY_EXISTS' && onOpenExisting && (
+            <Button type="button" size="sm" variant="secondary" loading={openingExisting} onClick={openExisting}>
+              Open existing contract
+            </Button>
+          )}
         </div>
       )}
+    </div>
+  ) : validationMessages.length > 0 ? (
+    <div role="alert" className="rounded-md border border-crit/30 bg-crit-bg px-3 py-2 text-xs text-crit">
+      Please fix {validationMessages.length} {validationMessages.length === 1 ? 'field' : 'fields'} highlighted above before registering.
+    </div>
+  ) : null
+
+  return (
+    <form ref={formRef} onSubmit={submit} noValidate className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-dashed border-rose/60 bg-soft/40 px-3 py-2 text-xs text-mauve-ink">
+        <span>Every term is explicit — LedgerTwin never substitutes silent defaults for contractual terms.</span>
+        <button type="button" onClick={prefill} className="inline-flex items-center gap-1 font-medium text-rose-deep hover:underline">
+          <Wand2 className="h-3.5 w-3.5" /> Prefill synthetic sample
+        </button>
+      </div>
+
+      {errorBanner}
 
       <fieldset className="grid gap-4 sm:grid-cols-2">
         <legend className="eyebrow mb-3">Contractual terms</legend>
@@ -233,6 +288,8 @@ export function ContractForm({ onCreated, onCancel }: { onCreated: (c: Contract)
       <p className="text-xs text-mauve-ink">
         Grace period, amount tolerance and date tolerance are applied from the backend&rsquo;s configured defaults and shown on the contract once created.
       </p>
+
+      {errorBanner}
 
       <div className="flex justify-end gap-2 border-t border-hairline pt-4">
         <Button type="button" variant="ghost" onClick={onCancel}>Cancel</Button>

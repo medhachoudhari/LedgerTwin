@@ -16,6 +16,7 @@ import {
   Settings as SettingsIcon,
   ShieldCheck,
   Upload,
+  Wallet,
   X,
   TrendingDown,
   type LucideIcon,
@@ -46,6 +47,7 @@ export const NAV: NavItem[] = [
   { to: '/discrepancies', label: 'Discrepancy Explorer', icon: ListChecks },
   { to: '/audit', label: 'Audit Reports', icon: ScrollText },
   { to: '/floating-rate', label: 'Floating-Rate Verification', icon: TrendingDown },
+  { to: '/borrower', label: 'Borrower Mode', icon: Wallet },
 ]
 const ALL_TITLES: Array<[string, string]> = [...NAV.map((n): [string, string] => [n.to, n.label]), [ROUTES.settings, 'Settings']]
 

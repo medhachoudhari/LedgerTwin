@@ -15,11 +15,11 @@ const SAMPLE_NOTE = 'Screenshots are of the LedgerTwin application running on th
 
 function Frame({ shot, eager }: { shot: (typeof SHOTS)[number]; eager?: boolean }) {
   return (
-    <figure className="overflow-hidden rounded-lg border border-lp-rule bg-lp-surface shadow-[0_40px_90px_-40px_rgba(0,0,0,0.85)]">
-      <div className="flex items-center justify-between gap-4 border-b border-lp-rule px-4 py-2.5 text-xs text-lp-muted">
-        <span className="flex items-center gap-1.5" aria-hidden><i className="h-2.5 w-2.5 rounded-full bg-lp-rule" /><i className="h-2.5 w-2.5 rounded-full bg-lp-rule" /><i className="h-2.5 w-2.5 rounded-full bg-lp-rule" /></span>
+    <figure className="overflow-hidden rounded-lg border border-lp-rule bg-lp-surface shadow-[0_28px_70px_-34px_rgba(0,0,0,0.85)]">
+      <div className="flex items-center justify-between gap-3 border-b border-lp-rule px-3.5 py-2 text-xs text-lp-muted">
+        <span className="flex items-center gap-1.5" aria-hidden><i className="h-2 w-2 rounded-full bg-lp-rule" /><i className="h-2 w-2 rounded-full bg-lp-rule" /><i className="h-2 w-2 rounded-full bg-lp-rule" /></span>
         <span className="truncate font-medium">LedgerTwin · {shot.label}</span>
-        <span className="rounded border border-lp-rule px-2 py-0.5">Synthetic sample data</span>
+        <span className="rounded border border-lp-rule px-2 py-0.5 text-[0.7rem]">Synthetic sample data</span>
       </div>
       <img src={`/landing/${shot.file}`} alt={shot.alt} width={1440} height={900} loading={eager ? 'eager' : 'lazy'} decoding="async" className="block h-auto w-full" />
     </figure>
@@ -30,16 +30,16 @@ export function Hero() {
   const { status } = useAuth()
   const signedIn = status === 'authenticated'
   return (
-    <section aria-labelledby="hero-title" className="relative overflow-hidden">
-      <div aria-hidden className="pointer-events-none absolute inset-0 opacity-70" style={{ background: 'radial-gradient(60rem 30rem at 78% 30%, rgba(143,185,165,0.10), transparent 60%), radial-gradient(40rem 26rem at 90% 70%, rgba(169,130,150,0.10), transparent 60%)' }} />
-      <div className="relative mx-auto grid max-w-[88rem] items-center gap-10 px-5 pb-20 pt-14 sm:px-8 sm:pt-20 xl:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] xl:gap-8 xl:pb-28">
+    <section aria-labelledby="hero-title" className="relative overflow-hidden bg-lp-bg">
+      <div aria-hidden className="pointer-events-none absolute inset-0 opacity-70" style={{ background: 'radial-gradient(54rem 26rem at 78% 30%, rgba(143,185,165,0.09), transparent 60%), radial-gradient(36rem 22rem at 90% 70%, rgba(169,130,150,0.09), transparent 60%)' }} />
+      <div className="relative mx-auto grid max-w-[76rem] items-center gap-8 px-5 pb-12 pt-8 sm:px-8 sm:pt-11 xl:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] xl:gap-10 xl:pb-16 xl:pt-12">
         <div>
           <p className="lp-kicker">Independent loan-ledger reconstruction</p>
-          <h1 id="hero-title" className="lp-h1 mt-6 text-balance">Every Loan Has Two Sides. <span className="text-lp-btn">Make Sure They Agree.</span></h1>
-          <p className="lp-lede mt-8 max-w-xl text-lp-muted">
+          <h1 id="hero-title" className="lp-h1 mt-3.5 text-balance">Every Loan Has Two Sides. <span className="text-lp-btn">Make Sure They Agree.</span></h1>
+          <p className="lp-lede mt-4 max-w-[33rem] text-lp-muted">
             LedgerTwin independently reconstructs expected loan activity and reconciles it against lender transaction records, helping financial teams identify discrepancies with transparent evidence.
           </p>
-          <div className="mt-10 flex flex-wrap gap-4">
+          <div className="mt-6 flex flex-wrap gap-3">
             {signedIn ? (
               <PrimaryButton to={ROUTES.app} size="lg">Open dashboard</PrimaryButton>
             ) : (
@@ -49,7 +49,7 @@ export function Hero() {
               </>
             )}
           </div>
-          <p className="mt-6"><SectionLink id="how-it-works" className="text-lg text-lp-muted underline decoration-lp-rule underline-offset-4 hover:text-lp-fg">See how it works ↓</SectionLink></p>
+          <p className="mt-4"><SectionLink id="how-it-works" className="text-[0.94rem] text-lp-muted underline decoration-lp-rule underline-offset-4 transition-colors hover:text-lp-fg">See how it works ↓</SectionLink></p>
         </div>
         <Hero3D />
       </div>
@@ -69,25 +69,25 @@ const PROBLEMS = [
 
 export function Problem() {
   return (
-    <section aria-labelledby="problem-title" className="border-y border-lp-rule bg-lp-band">
-      <div className="mx-auto grid max-w-[88rem] gap-14 px-5 py-24 sm:px-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-20 lg:py-32">
-        <div className="lg:sticky lg:top-28 lg:self-start">
+    <section aria-labelledby="problem-title" className="border-t border-lp-rule bg-lp-band">
+      <div className="mx-auto grid max-w-[76rem] gap-10 px-5 py-14 sm:px-8 sm:py-16 lg:grid-cols-[minmax(0,5fr)_minmax(0,6.5fr)] lg:gap-14 lg:py-20">
+        <div className="lg:sticky lg:top-20 lg:self-start">
           <p className="lp-kicker">The problem</p>
-          <h2 id="problem-title" className="lp-h2 mt-5 text-balance">A recorded balance isn’t the same as a verified balance.</h2>
-          <p className="lp-lede mt-8 text-lp-muted">
+          <h2 id="problem-title" className="lp-h2 mt-3 text-balance">A recorded balance isn’t the same as a verified balance.</h2>
+          <p className="lp-lede mt-5 text-lp-muted">
             A statement is the lender’s own account of what happened. Checking it against itself can only show that it is internally consistent.
           </p>
-          <p className="lp-lede mt-5 text-lp-muted">
+          <p className="mt-3.5 text-[0.95rem] leading-relaxed text-lp-muted">
             Independent verification starts from the contract. LedgerTwin works out what should have happened before it looks at the statement, so every difference is a finding rather than an assumption — traceable to a rule, a source row and a balance.
           </p>
         </div>
-        <ol className="border-t border-lp-fg/70">
+        <ol className="border-t border-lp-fg/60">
           {PROBLEMS.map(([t, d], i) => (
-            <li key={t} className="grid grid-cols-[3.5rem_1fr] gap-4 border-b border-lp-rule py-7 sm:grid-cols-[4.5rem_1fr]">
-              <span className="font-display text-3xl text-lp-accent sm:text-4xl">{String(i + 1).padStart(2, '0')}</span>
+            <li key={t} className="grid grid-cols-[2.5rem_1fr] gap-3 border-b border-lp-rule py-3.5 sm:grid-cols-[3rem_1fr]">
+              <span className="num text-xl font-bold text-lp-accent">{String(i + 1).padStart(2, '0')}</span>
               <div>
-                <h3 className="font-display text-2xl sm:text-3xl">{t}</h3>
-                <p className="mt-2 text-lg leading-relaxed text-lp-muted">{d}</p>
+                <h3 className="text-[1.08rem] font-bold leading-snug text-lp-fg">{t}</h3>
+                <p className="mt-1 text-[0.92rem] leading-relaxed text-lp-muted">{d}</p>
               </div>
             </li>
           ))}
@@ -107,23 +107,25 @@ const STAGES = [
 
 export function HowItWorks() {
   return (
-    <section id="how-it-works" tabIndex={-1} aria-labelledby="how-title" className="scroll-mt-20 border-y border-lp-rule bg-lp-band outline-none">
-      <div className="mx-auto max-w-[88rem] px-5 py-24 sm:px-8 lg:py-32">
+    <section id="how-it-works" tabIndex={-1} aria-labelledby="how-title" className="scroll-mt-16 border-t border-lp-rule bg-lp-bg outline-none">
+      <div className="mx-auto max-w-[76rem] px-5 py-14 sm:px-8 sm:py-16 lg:py-20">
         <p className="lp-kicker">How LedgerTwin works</p>
-        <h2 id="how-title" className="lp-h2 mt-5 max-w-[20ch] text-balance">Rebuild the expectation first. Then compare.</h2>
+        <h2 id="how-title" className="lp-h2 mt-3 max-w-[24ch] text-balance">Rebuild the expectation first. Then compare.</h2>
 
-        <div className="relative mt-20">
+        <div className="relative mt-10">
           {/* The rail: the expected line runs through stages 1–2; the lender's actual records join it at stage 3. */}
-          <div className="absolute left-0 right-0 top-[2.15rem] hidden h-px bg-lp-accent/80 lg:block" aria-hidden />
-          <div className="absolute left-[40%] right-0 top-[calc(2.15rem+7px)] hidden h-px bg-lp-btn lg:block" aria-hidden />
-          <ol className="relative grid gap-14 lg:grid-cols-5 lg:gap-6">
+          <div className="absolute left-0 right-0 top-[1.25rem] hidden h-px bg-lp-accent/70 lg:block" aria-hidden />
+          <div className="absolute left-[40%] right-0 top-[calc(1.25rem+5px)] hidden h-px bg-lp-btn/80 lg:block" aria-hidden />
+          <ol className="relative grid gap-4 md:grid-cols-2 lg:grid-cols-5 lg:gap-4">
             {STAGES.map(([n, t, lead, detail, side]) => (
-              <li key={n}>
-                <span className="relative z-10 grid h-[4.3rem] w-[4.3rem] place-items-center rounded-full border border-lp-rule bg-lp-surface text-3xl font-bold text-lp-fg">{n}</span>
-                <p className="lp-kicker mt-6">{side}</p>
-                <h3 className="mt-3 text-3xl font-bold leading-tight">{t}</h3>
-                <p className="mt-3 text-xl leading-snug">{lead}</p>
-                <p className="mt-4 text-lg leading-relaxed text-lp-muted">{detail}</p>
+              <li key={n} className="flex flex-col">
+                <span className="relative z-10 grid h-10 w-10 place-items-center rounded-full border border-lp-rule bg-lp-surface text-base font-bold text-lp-fg num">{n}</span>
+                <div className="mt-4 flex-1 rounded-lg border border-lp-rule bg-lp-surface/65 p-4">
+                  <p className="lp-kicker">{side}</p>
+                  <h3 className="mt-2 text-[1.08rem] font-bold leading-snug text-lp-fg">{t}</h3>
+                  <p className="mt-1.5 text-[0.92rem] font-semibold leading-snug text-lp-fg/95">{lead}</p>
+                  <p className="mt-2 text-[0.86rem] leading-relaxed text-lp-muted">{detail}</p>
+                </div>
               </li>
             ))}
           </ol>
@@ -144,21 +146,21 @@ const CAPS = [
 
 export function Capabilities() {
   return (
-    <section id="capabilities" tabIndex={-1} aria-labelledby="cap-title" className="scroll-mt-20 border-y border-lp-rule bg-lp-band outline-none">
-      <div className="mx-auto max-w-[88rem] px-5 py-24 sm:px-8 lg:py-32">
-        <div className="grid gap-8 lg:grid-cols-[5fr_6fr] lg:gap-20">
+    <section id="capabilities" tabIndex={-1} aria-labelledby="cap-title" className="scroll-mt-16 border-t border-lp-rule bg-lp-band outline-none">
+      <div className="mx-auto max-w-[76rem] px-5 py-14 sm:px-8 sm:py-16 lg:py-20">
+        <div className="grid gap-4 lg:grid-cols-[5fr_6fr] lg:items-end lg:gap-12">
           <div>
             <p className="lp-kicker">Core capabilities</p>
-            <h2 id="cap-title" className="lp-h2 mt-5 text-balance">What the system does today.</h2>
+            <h2 id="cap-title" className="lp-h2 mt-3 text-balance">What the system does today.</h2>
           </div>
-          <p className="lp-lede self-end text-lp-muted">Each capability below is implemented in the current backend and available through the application.</p>
+          <p className="lp-lede text-lp-muted">Each capability below is implemented in the current backend and available through the application.</p>
         </div>
-        <ul className="mt-16 border-t border-lp-fg/70">
+        <ul className="mt-9 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {CAPS.map(([t, d], i) => (
-            <li key={t} className="grid gap-3 border-b border-lp-rule py-9 lg:grid-cols-[5rem_5fr_6fr] lg:gap-10">
-              <span className="font-display text-2xl text-lp-accent">{String(i + 1).padStart(2, '0')}</span>
-              <h3 className="font-display text-3xl leading-tight sm:text-[2.1rem]">{t}</h3>
-              <p className="text-lg leading-relaxed text-lp-muted">{d}</p>
+            <li key={t} className="rounded-lg border border-lp-rule bg-lp-surface/75 p-5">
+              <span className="num text-xs font-bold tracking-[0.14em] text-lp-accent">{String(i + 1).padStart(2, '0')}</span>
+              <h3 className="mt-2 text-[1.1rem] font-bold leading-snug text-lp-fg">{t}</h3>
+              <p className="mt-2 text-[0.9rem] leading-relaxed text-lp-muted">{d}</p>
             </li>
           ))}
         </ul>
@@ -179,13 +181,17 @@ export function ProductPreview() {
     document.getElementById(`${id}-tab-${SHOTS[n]!.key}`)?.focus()
   }
   return (
-    <section id="product" tabIndex={-1} aria-labelledby="product-title" className="scroll-mt-20 outline-none">
-      <div className="mx-auto max-w-[88rem] px-5 py-24 sm:px-8 lg:py-32">
-        <p className="lp-kicker">The product</p>
-        <h2 id="product-title" className="lp-h2 mt-5 max-w-[22ch] text-balance">See the work, not a mock-up.</h2>
-        <p className="lp-lede mt-6 max-w-3xl text-lp-muted">Four views from the running application.</p>
+    <section id="product" tabIndex={-1} aria-labelledby="product-title" className="scroll-mt-16 border-t border-lp-rule bg-lp-band outline-none">
+      <div className="mx-auto max-w-[76rem] px-5 py-14 sm:px-8 sm:py-16 lg:py-20">
+        <div className="grid gap-4 lg:grid-cols-[5fr_6fr] lg:items-end lg:gap-12">
+          <div>
+            <p className="lp-kicker">The product</p>
+            <h2 id="product-title" className="lp-h2 mt-3 max-w-[22ch] text-balance">See the work, not a mock-up.</h2>
+          </div>
+          <p className="lp-lede text-lp-muted">Four views from the running application.</p>
+        </div>
 
-        <div role="tablist" aria-label="Application views" className="mt-12 flex gap-1 overflow-x-auto border-b border-lp-rule">
+        <div role="tablist" aria-label="Application views" className="mt-7 flex gap-1 overflow-x-auto border-b border-lp-rule">
           {SHOTS.map((s, i) => {
             const on = s.key === active
             return (
@@ -198,17 +204,17 @@ export function ProductPreview() {
                 tabIndex={on ? 0 : -1}
                 onKeyDown={(e) => onKey(e, i)}
                 onClick={() => setActive(s.key)}
-                className={`-mb-px whitespace-nowrap border-b-2 px-5 py-4 text-lg font-medium transition-colors ${on ? 'border-lp-accent text-lp-fg' : 'border-transparent text-lp-muted hover:text-lp-fg'}`}
+                className={`-mb-px whitespace-nowrap border-b-2 px-4 py-2.5 text-[0.94rem] font-medium transition-colors ${on ? 'border-lp-accent text-lp-fg' : 'border-transparent text-lp-muted hover:text-lp-fg'}`}
               >
                 {s.label}
               </button>
             )
           })}
         </div>
-        <div role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-tab-${active}`} className="mt-10">
+        <div role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-tab-${active}`} className="mt-6 max-w-[60rem]">
           <Frame shot={shot} />
-          <p className="mt-5 max-w-3xl text-lg text-lp-fg">{shot.caption}</p>
-          <p className="mt-2 max-w-3xl text-sm text-lp-muted">{SAMPLE_NOTE}</p>
+          <p className="mt-4 max-w-3xl text-[0.95rem] text-lp-fg">{shot.caption}</p>
+          <p className="mt-1.5 max-w-3xl text-xs text-lp-muted">{SAMPLE_NOTE}</p>
         </div>
       </div>
     </section>
@@ -225,28 +231,28 @@ const AUDIENCES = [
 
 export function About() {
   return (
-    <section id="about" tabIndex={-1} aria-labelledby="about-title" className="scroll-mt-20 border-y border-lp-rule bg-lp-band outline-none">
-      <div className="mx-auto max-w-[88rem] px-5 py-24 sm:px-8 lg:py-32">
-        <div className="grid gap-8 lg:grid-cols-[5fr_6fr] lg:gap-20">
+    <section id="about" tabIndex={-1} aria-labelledby="about-title" className="scroll-mt-16 border-t border-lp-rule bg-lp-bg outline-none">
+      <div className="mx-auto max-w-[76rem] px-5 py-14 sm:px-8 sm:py-16 lg:py-20">
+        <div className="grid gap-4 lg:grid-cols-[5fr_6fr] lg:items-end lg:gap-12">
           <div>
             <p className="lp-kicker">About · Who uses LedgerTwin</p>
-            <h2 id="about-title" className="lp-h2 mt-5 text-balance">Built for the people who have to be sure.</h2>
+            <h2 id="about-title" className="lp-h2 mt-3 text-balance">Built for the people who have to be sure.</h2>
           </div>
-          <p className="lp-lede self-end text-lp-muted">
+          <p className="lp-lede text-lp-muted">
             LedgerTwin is designed for teams that need to show — not just assert — that a loan ledger matches its contract.
           </p>
         </div>
-        <dl className="mt-16 border-t border-lp-fg/70">
+        <dl className="mt-9 border-t border-lp-fg/60">
           {AUDIENCES.map(([t, d]) => (
-            <div key={t} className="grid gap-2 border-b border-lp-rule py-8 lg:grid-cols-[5fr_6fr] lg:gap-20">
-              <dt className="font-display text-3xl">{t}</dt>
-              <dd className="text-lg leading-relaxed text-lp-muted">{d}</dd>
+            <div key={t} className="grid gap-1.5 border-b border-lp-rule py-4 lg:grid-cols-[4.5fr_6.5fr] lg:items-baseline lg:gap-10">
+              <dt className="text-[1.1rem] font-bold text-lp-fg">{t}</dt>
+              <dd className="text-[0.92rem] leading-relaxed text-lp-muted">{d}</dd>
             </div>
           ))}
         </dl>
-        <div className="mt-14 max-w-3xl border-l-2 border-lp-accent pl-6">
-          <p className="text-lg leading-relaxed">
-            <span className="font-semibold">What LedgerTwin is, and isn’t.</span> It is an independent verification prototype. It does not replace a loan management system, does not detect fraud, and does not issue a statutory audit opinion or a compliance certification. Its findings are analytical variances for people to review.
+        <div className="mt-8 max-w-3xl rounded-r-lg border-l-2 border-lp-accent bg-lp-surface/50 px-5 py-3.5">
+          <p className="text-[0.92rem] leading-relaxed text-lp-fg">
+            <span className="font-bold">What LedgerTwin is, and isn’t.</span> It is an independent verification prototype. It does not replace a loan management system, does not detect fraud, and does not issue a statutory audit opinion or a compliance certification. Its findings are analytical variances for people to review.
           </p>
         </div>
       </div>
@@ -259,10 +265,10 @@ export function FinalCta() {
   const signedIn = status === 'authenticated'
   return (
     <section aria-labelledby="cta-title" className="border-t border-lp-rule bg-lp-inverse text-lp-inverse-fg">
-      <div className="mx-auto max-w-[88rem] px-5 py-24 sm:px-8 lg:py-36">
-        <h2 id="cta-title" className="lp-h1 max-w-[18ch] text-balance">Verify the numbers. Understand the differences.</h2>
-        <p className="mt-8 max-w-2xl text-xl leading-relaxed text-lp-inverse-muted">Start with a contract, rebuild the expected ledger and see exactly where the lender’s records differ.</p>
-        <div className="mt-12 flex flex-wrap gap-4">
+      <div className="mx-auto max-w-[76rem] px-5 py-14 sm:px-8 sm:py-16 lg:py-20">
+        <h2 id="cta-title" className="lp-cta-h2 max-w-[22ch] text-balance">Verify the numbers. Understand the differences.</h2>
+        <p className="mt-4 max-w-xl text-[1rem] leading-relaxed text-lp-inverse-muted">Start with a contract, rebuild the expected ledger and see exactly where the lender’s records differ.</p>
+        <div className="mt-6 flex flex-wrap gap-3">
           {signedIn ? (
             <PrimaryButton to={ROUTES.app} size="lg">Open dashboard</PrimaryButton>
           ) : (

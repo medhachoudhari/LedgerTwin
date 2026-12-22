@@ -32,6 +32,14 @@ import type {
   Attribution, BenchmarkHistory, PaymentReconciliation, DocType, DocumentDetail, DocumentMeta, DocumentText, RateTermsFromDocuments, BenchmarkImportResult, BenchmarkSummary, FloatingLedger, FloatingReport, Impact,
   RateTerms, RateTermsRequest, RateTermsVersions, RateVerification,
 } from '../types/floating'
+import type {
+  EMIBreakdownRequest,
+  EMIBreakdownResponse,
+  ForeclosureEstimateRequest,
+  ForeclosureEstimateResponse,
+  KFSCheckRequest,
+  KFSCheckResponse,
+} from '../types/borrower'
 import { API_PREFIX, request } from './http'
 
 type Sig = { signal?: AbortSignal }
@@ -176,4 +184,13 @@ export const floatingApi = {
   applyDocuments: (id: string, o: Sig = {}) =>
     request<RateTermsFromDocuments>(v1(`/contracts/${enc(id)}/rate-terms/from-documents`), { ...o, method: 'POST' }),
   reportPath: (id: string) => v1(`/contracts/${enc(id)}/floating-audit-report`),
+}
+
+export const borrowerApi = {
+  emiBreakdown: (body: EMIBreakdownRequest, o: Sig = {}) =>
+    request<EMIBreakdownResponse>(v1('/borrower/emi-breakdown'), { ...o, json: body }),
+  kfsCheck: (body: KFSCheckRequest, o: Sig = {}) =>
+    request<KFSCheckResponse>(v1('/borrower/kfs-check'), { ...o, json: body }),
+  foreclosureEstimate: (body: ForeclosureEstimateRequest, o: Sig = {}) =>
+    request<ForeclosureEstimateResponse>(v1('/borrower/foreclosure-estimate'), { ...o, json: body }),
 }

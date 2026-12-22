@@ -5,6 +5,7 @@
 export const ROUTES = {
   home: '/',
   app: '/dashboard',
+  borrower: '/borrower',
   signIn: '/login',
   signUp: '/register',
   forgotPassword: '/forgot-password',

@@ -15,7 +15,7 @@ const ROWS = [
 
 function Row({ children, flagged }: { children: React.ReactNode; flagged?: boolean }) {
   return (
-    <div className={`flex h-[4.1rem] items-center justify-between gap-3 border-b px-4 last:border-b-0 ${flagged ? 'border-dashed border-warn/50 bg-warn-bg' : 'border-lp-rule'}`}>
+    <div className={`flex h-[3.25rem] items-center justify-between gap-2 border-b px-3 last:border-b-0 ${flagged ? 'border-dashed border-warn/50 bg-warn-bg' : 'border-lp-rule'}`}>
       {children}
     </div>
   )
@@ -55,54 +55,54 @@ export default function Hero3D() {
 
   return (
     <figure className="relative">
-      <div ref={scene} className="hero-scene relative mx-auto w-full max-w-[46rem] select-none py-6 md:py-12" role="img" aria-label="Illustration: an expected loan ledger on the left and a lender statement on the right, with two instalments matched exactly and a third instalment flagged as a missing payment.">
+      <div ref={scene} className="hero-scene relative mx-auto w-full max-w-[39rem] select-none py-3 md:py-5" role="img" aria-label="Illustration: an expected loan ledger on the left and a lender statement on the right, with two instalments matched exactly and a third instalment flagged as a missing payment.">
         <div ref={stage} className="hero-stage relative" aria-hidden>
           {/* Depth plates: layered transaction cards behind the ledgers */}
-          <div className="hero-layer absolute inset-x-6 -inset-y-3 rounded-2xl border border-lp-rule bg-lp-surface/40" style={{ transform: 'translateZ(-140px) scale(1.04)' }} />
-          <div className="hero-layer absolute inset-x-3 -inset-y-1.5 rounded-2xl border border-lp-rule bg-lp-surface/60" style={{ transform: 'translateZ(-70px) scale(1.02)' }} />
+          <div className="hero-layer absolute inset-x-5 -inset-y-2 rounded-xl border border-lp-rule bg-lp-surface/40" style={{ transform: 'translateZ(-100px) scale(1.03)' }} />
+          <div className="hero-layer absolute inset-x-2.5 -inset-y-1 rounded-xl border border-lp-rule bg-lp-surface/60" style={{ transform: 'translateZ(-50px) scale(1.015)' }} />
 
-          <div className="relative grid grid-cols-[1fr_5.5rem_1fr] items-start md:grid-cols-[1fr_6.5rem_1fr]">
+          <div className="relative grid grid-cols-[minmax(0,1fr)_3.6rem_minmax(0,1fr)] items-start sm:grid-cols-[minmax(0,1fr)_5rem_minmax(0,1fr)]">
             {/* Expected ledger */}
-            <div className="hero-layer hero-float-a rounded-xl border border-lp-rule bg-lp-surface shadow-[0_30px_60px_-30px_rgba(0,0,0,0.8)]" style={{ ['--base' as string]: 'rotateY(16deg) translateZ(36px)', transform: 'rotateY(16deg) translateZ(36px)' }}>
-              <div className="border-b border-lp-rule px-4 py-3">
-                <p className="text-xs font-bold uppercase tracking-[0.16em] text-lp-accent">Expected ledger</p>
-                <p className="text-sm text-lp-muted">Shadow Ledger · from the contract</p>
+            <div className="hero-layer hero-float-a rounded-lg border border-lp-rule bg-lp-surface shadow-[0_24px_48px_-24px_rgba(0,0,0,0.8)]" style={{ ['--base' as string]: 'rotateY(16deg) translateZ(36px)', transform: 'rotateY(16deg) translateZ(36px)' }}>
+              <div className="border-b border-lp-rule px-3 py-2">
+                <p className="text-[0.65rem] font-bold uppercase tracking-[0.15em] text-lp-accent">Expected ledger</p>
+                <p className="truncate text-xs text-lp-muted">Shadow Ledger · contract</p>
               </div>
               {ROWS.map((r) => (
                 <Row key={r.ref}>
-                  <div className="min-w-0"><p className="truncate text-base font-bold text-lp-fg">{r.label}</p><p className="truncate text-sm text-lp-muted">{r.date}</p></div>
-                  <p className="num shrink-0 text-base font-bold text-lp-fg">{r.amount}</p>
+                  <div className="min-w-0"><p className="truncate text-sm font-bold text-lp-fg">{r.label}</p><p className="truncate text-xs text-lp-muted">{r.date}</p></div>
+                  <p className="num shrink-0 text-sm font-bold text-lp-fg">{r.amount}</p>
                 </Row>
               ))}
             </div>
 
             {/* Match connectors */}
             <div className="hero-layer relative" style={{ transform: 'translateZ(90px)' }}>
-              <div className="h-[3.2rem]" />
+              <div className="h-[2.85rem]" />
               {ROWS.map((r) => (
-                <div key={r.ref} className="flex h-[4.1rem] flex-col items-center justify-center">
-                  <span className={`rounded-full border px-2.5 py-0.5 text-xs font-bold ${r.match === 'Exact' ? 'border-ok/50 bg-ok-bg text-ok' : 'border-warn/60 bg-warn-bg text-warn'}`}>{r.match}</span>
-                  <span className={`mt-1.5 h-px w-full ${r.match === 'Exact' ? 'bg-ok/70' : 'border-t border-dashed border-warn/70'}`} />
+                <div key={r.ref} className="flex h-[3.25rem] flex-col items-center justify-center">
+                  <span className={`rounded-full border px-2 py-0.5 text-[0.68rem] font-bold ${r.match === 'Exact' ? 'border-ok/50 bg-ok-bg text-ok' : 'border-warn/60 bg-warn-bg text-warn'}`}>{r.match}</span>
+                  <span className={`mt-1 h-px w-full ${r.match === 'Exact' ? 'bg-ok/70' : 'border-t border-dashed border-warn/70'}`} />
                 </div>
               ))}
             </div>
 
             {/* Lender statement */}
-            <div className="hero-layer hero-float-b rounded-xl border border-lp-rule bg-lp-surface shadow-[0_30px_60px_-30px_rgba(0,0,0,0.8)]" style={{ ['--base' as string]: 'rotateY(-16deg) translateZ(36px)', transform: 'rotateY(-16deg) translateZ(36px)' }}>
-              <div className="border-b border-lp-rule px-4 py-3">
-                <p className="text-xs font-bold uppercase tracking-[0.16em] text-lp-btn">Lender statement</p>
-                <p className="text-sm text-lp-muted">Actual transactions · CSV import</p>
+            <div className="hero-layer hero-float-b rounded-lg border border-lp-rule bg-lp-surface shadow-[0_24px_48px_-24px_rgba(0,0,0,0.8)]" style={{ ['--base' as string]: 'rotateY(-16deg) translateZ(36px)', transform: 'rotateY(-16deg) translateZ(36px)' }}>
+              <div className="border-b border-lp-rule px-3 py-2">
+                <p className="text-[0.65rem] font-bold uppercase tracking-[0.15em] text-lp-btn">Lender statement</p>
+                <p className="truncate text-xs text-lp-muted">Actual · CSV import</p>
               </div>
               {ROWS.map((r) =>
                 r.posted ? (
                   <Row key={r.ref}>
-                    <div className="min-w-0"><p className="truncate text-base font-bold text-lp-fg">{r.posted.ref}</p><p className="truncate text-sm text-lp-muted">{r.date}</p></div>
-                    <p className="num shrink-0 text-base font-bold text-lp-fg">{r.posted.amount}</p>
+                    <div className="min-w-0"><p className="truncate text-sm font-bold text-lp-fg">{r.posted.ref}</p><p className="truncate text-xs text-lp-muted">{r.date}</p></div>
+                    <p className="num shrink-0 text-sm font-bold text-lp-fg">{r.posted.amount}</p>
                   </Row>
                 ) : (
                   <Row key={r.ref} flagged>
-                    <p className="text-base italic text-warn">No lender posting</p>
-                    <p className="text-lg font-bold text-warn">—</p>
+                    <p className="truncate text-sm italic text-warn">No lender posting</p>
+                    <p className="text-sm font-bold text-warn">—</p>
                   </Row>
                 ),
               )}
@@ -110,17 +110,17 @@ export default function Hero3D() {
           </div>
 
           {/* Floating discrepancy card */}
-          <div className="hero-layer hero-float-a mx-auto mt-5 w-full max-w-sm rounded-xl border border-warn/50 bg-lp-bg shadow-[0_30px_60px_-20px_rgba(0,0,0,0.9)] md:-mt-1" style={{ ['--base' as string]: 'translateZ(120px)', transform: 'translateZ(120px)' }}>
-            <div className="flex items-center justify-between gap-3 border-b border-lp-rule px-4 py-2.5">
-              <p className="text-base font-bold text-lp-fg">Missing payment</p>
-              <span className="rounded-full border border-crit/50 bg-crit-bg px-2.5 py-0.5 text-xs font-bold text-crit">High · Exact</span>
+          <div className="hero-layer hero-float-a mx-auto mt-3.5 w-full max-w-[19.5rem] rounded-lg border border-warn/50 bg-lp-bg shadow-[0_24px_48px_-18px_rgba(0,0,0,0.9)] md:-mt-1.5" style={{ ['--base' as string]: 'translateZ(120px)', transform: 'translateZ(120px)' }}>
+            <div className="flex items-center justify-between gap-2.5 border-b border-lp-rule px-3.5 py-2">
+              <p className="text-sm font-bold text-lp-fg">Missing payment</p>
+              <span className="rounded-full border border-crit/50 bg-crit-bg px-2 py-0.5 text-[0.68rem] font-bold text-crit">High · Exact</span>
             </div>
-            <p className="px-4 pt-2.5 text-sm leading-snug text-lp-muted">Instalment 3, due 01 Apr 2026, has no matching posted transaction.</p>
-            <p className="num px-4 pb-3 pt-1 text-xl font-bold text-crit">−₹16,133.59</p>
+            <p className="px-3.5 pt-2 text-xs leading-snug text-lp-muted">Instalment 3, due 01 Apr 2026, has no matching posted transaction.</p>
+            <p className="num px-3.5 pb-2.5 pt-1 text-lg font-bold text-crit">−₹16,133.59</p>
           </div>
         </div>
       </div>
-      <figcaption className="mt-2 text-center text-sm text-lp-muted">Illustration using LedgerTwin’s bundled synthetic sample data — not real lender records.</figcaption>
+      <figcaption className="mt-1.5 text-center text-xs text-lp-muted">Illustration using LedgerTwin’s bundled synthetic sample data — not real lender records.</figcaption>
     </figure>
   )
 }

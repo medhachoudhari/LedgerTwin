@@ -116,6 +116,12 @@ export default function Contracts() {
       <Modal open={creating} onClose={() => setCreating(false)} title="Register a loan contract" width="max-w-3xl">
         <ContractForm
           onCancel={() => setCreating(false)}
+          onOpenExisting={async (id) => {
+            const c = await openContractById(id)
+            setCreating(false)
+            toast.success('Contract opened', c.contract_id)
+            nav(`/contracts/${encodeURIComponent(c.contract_id)}`)
+          }}
           onCreated={(c) => {
             registerContract(c)
             setCreating(false)

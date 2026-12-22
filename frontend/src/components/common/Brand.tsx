@@ -12,12 +12,15 @@ export function BrandMark({ className = 'h-9 w-9' }: { className?: string }) {
   )
 }
 
-export function Brand({ to, tagline, size = 'md' }: { to: string; tagline?: string; size?: 'md' | 'lg' }) {
+export function Brand({ to, tagline, size = 'md' }: { to: string; tagline?: string; size?: 'sm' | 'md' | 'lg' }) {
+  const markSize = size === 'lg' ? 'h-11 w-11' : size === 'sm' ? 'h-7 w-7' : 'h-9 w-9'
+  const textSize = size === 'lg' ? 'text-3xl' : size === 'sm' ? 'text-[1.28rem]' : 'text-2xl'
+  const gap = size === 'sm' ? 'gap-2.5' : 'gap-3'
   return (
-    <Link to={to} className="flex items-center gap-3" aria-label="LedgerTwin">
-      <BrandMark className={size === 'lg' ? 'h-11 w-11' : 'h-9 w-9'} />
+    <Link to={to} className={`flex items-center ${gap}`} aria-label="LedgerTwin">
+      <BrandMark className={markSize} />
       <span className="leading-none">
-        <span className={`block font-bold tracking-tight text-ink ${size === 'lg' ? 'text-3xl' : 'text-2xl'}`}>LedgerTwin</span>
+        <span className={`block font-bold tracking-tight text-ink ${textSize}`}>LedgerTwin</span>
         {tagline && <span className="mt-1 block text-[0.78rem] font-bold uppercase tracking-[0.2em] text-rose-deep">{tagline}</span>}
       </span>
     </Link>

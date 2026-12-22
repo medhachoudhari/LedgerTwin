@@ -63,14 +63,15 @@ def all_business_operations(app):
 
 
 def call(c: TestClient, method: str, path: str, **kw):
-    url = path.replace("{contract_id}", "AUTHZ-1").replace("{benchmark_name}", "TEST").replace("{run_id}", "X") \
+    url = path.replace("{contract_id}", "AUTHZ-1").replace("{loan_id}", "AUTHZ-1").replace("{pack_id}", "RP-1") \
+              .replace("{benchmark_name}", "TEST").replace("{run_id}", "X") \
               .replace("{batch_id}", "X").replace("{document_id}", "DOC-X").replace("{extraction_id}", "EXT-X")
     return c.request(method, url, **kw)
 
 
 def test_every_business_endpoint_rejects_anonymous_callers(app_client):
     ops = all_business_operations(app_client.app)
-    assert len(ops) == 48  # 22 original business endpoints + 26 floating-rate endpoints (59 total less 2 health and 9 auth)
+    assert len(ops) == 58  # 52 prior + 4 rules + 1 colending + 1 fault-debug (69 total less 2 health and 9 auth)
     anon = TestClient(app_client.app)
     failures = [(m, p, call(anon, m, p).status_code) for m, p in ops if call(anon, m, p).status_code != 401]
     assert failures == []
@@ -89,6 +90,13 @@ WRITES = [
     ("POST", "/api/v1/benchmarks/import", {"files": {"file": ("b.csv", io.BytesIO(b"x"), "text/csv")}}),
     ("POST", "/api/v1/documents/extractions/EXT-X/decision", {"json": {"action": "REJECT"}}),
     ("POST", "/api/v1/floating-ledger/calculate", {"json": {}}),
+    ("POST", "/api/v1/reports/AUTHZ-1/evidence-pack", {}),
+    ("POST", "/api/v1/rules/packs", {"json": {}}),
+    ("POST", "/api/v1/rules/packs/RP-1/clauses", {"json": {}}),
+    ("POST", "/api/v1/rules/packs/RP-1/verify", {}),
+    ("POST", "/api/v1/rules/packs/RP-1/approve", {"json": {}}),
+    ("POST", "/api/v1/colending/reconcile", {"json": {}}),
+    ("POST", "/api/v1/reconcile/AUTHZ-1/fault-debug", {"json": {}}),
 ]
 READS = [
     "/api/v1/benchmarks", "/api/v1/benchmarks/TEST/history", "/api/v1/contracts/AUTHZ-1/rate-terms",
