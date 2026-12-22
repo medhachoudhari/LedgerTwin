@@ -71,7 +71,7 @@ def call(c: TestClient, method: str, path: str, **kw):
 
 def test_every_business_endpoint_rejects_anonymous_callers(app_client):
     ops = all_business_operations(app_client.app)
-    assert len(ops) == 58  # 52 prior + 4 rules + 1 colending + 1 fault-debug (69 total less 2 health and 9 auth)
+    assert len(ops) == 61  # 58 prior + 3 webhook sandbox endpoints (72 total less 2 health and 9 auth)
     anon = TestClient(app_client.app)
     failures = [(m, p, call(anon, m, p).status_code) for m, p in ops if call(anon, m, p).status_code != 401]
     assert failures == []
@@ -97,6 +97,8 @@ WRITES = [
     ("POST", "/api/v1/rules/packs/RP-1/approve", {"json": {}}),
     ("POST", "/api/v1/colending/reconcile", {"json": {}}),
     ("POST", "/api/v1/reconcile/AUTHZ-1/fault-debug", {"json": {}}),
+    ("POST", "/api/v1/webhooks/enach-sandbox", {"json": {}}),
+    ("POST", "/api/v1/webhooks/simulate-batch", {"json": {}}),
 ]
 READS = [
     "/api/v1/benchmarks", "/api/v1/benchmarks/TEST/history", "/api/v1/contracts/AUTHZ-1/rate-terms",
@@ -105,6 +107,7 @@ READS = [
     "/api/v1/contracts/AUTHZ-1/financial-impact", "/api/v1/contracts/AUTHZ-1/floating-audit-report",
     "/api/v1/contracts/AUTHZ-1/documents", "/api/v1/documents/DOC-X", "/api/v1/documents/DOC-X/text", "/api/v1/documents/DOC-X/file",
     "/api/v1/contracts/AUTHZ-1/floating-reconciliation",
+    "/api/v1/webhooks/events",
 ]
 
 

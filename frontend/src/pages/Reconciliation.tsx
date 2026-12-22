@@ -7,6 +7,7 @@ import { RunConfigForm } from '../components/reconciliation/RunConfigForm'
 import { RunSummary } from '../components/reconciliation/RunSummary'
 import { MatchTwin } from '../components/reconciliation/MatchTwin'
 import { FaultDebuggerPanel } from '../components/reconciliation/FaultDebuggerPanel'
+import { LiveFeedSandboxPanel } from '../components/reconciliation/LiveFeedSandboxPanel'
 import { Button, EmptyState, ErrorState, Panel, SkeletonRows } from '../components/common/ui'
 import { StatusBadge } from '../components/common/badges'
 import { DataTable } from '../components/common/DataTable'
@@ -84,6 +85,7 @@ function Body({ contract }: { contract: Contract }) {
               <FaultDebuggerPanel loanId={contract.contract_id} currency={contract.currency} />
             </>
           )}
+          <LiveFeedSandboxPanel loanId={contract.contract_id} currency={contract.currency} />
           <Panel eyebrow="History" title="Reconciliation runs" bodyClassName="!px-4 sm:!px-5">
             <DataTable
               caption="Reconciliation run history"

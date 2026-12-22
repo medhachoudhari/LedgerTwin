@@ -51,6 +51,13 @@ import type {
   RulePackResponse,
   RuleVerifyResponse,
 } from '../types/rules'
+import type {
+  ENachWebhookPayload,
+  SimulateBatchRequest,
+  SimulateBatchResponse,
+  WebhookEventListResponse,
+  WebhookIngestResponse,
+} from '../types/webhooks'
 import { API_PREFIX, downloadFile, request } from './http'
 
 type Sig = { signal?: AbortSignal }
@@ -235,4 +242,13 @@ export const evidencePackApi = {
     })
     return true
   },
+}
+
+export const webhooksApi = {
+  ingestSandbox: (body: ENachWebhookPayload, o: Sig = {}) =>
+    request<WebhookIngestResponse>(v1('/webhooks/enach-sandbox'), { ...o, json: body }),
+  listEvents: (loanId?: string, o: Sig = {}) =>
+    request<WebhookEventListResponse>(v1('/webhooks/events'), { ...o, query: { loan_id: loanId } }),
+  simulateBatch: (body: SimulateBatchRequest, o: Sig = {}) =>
+    request<SimulateBatchResponse>(v1('/webhooks/simulate-batch'), { ...o, json: body }),
 }

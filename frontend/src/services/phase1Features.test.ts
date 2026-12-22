@@ -31,11 +31,12 @@ vi.mock('../context/ToastContext', () => ({
   }),
 }))
 
-import { borrowerApi, colendingApi, evidencePackApi, faultDebugApi, rulesApi } from './api'
+import { borrowerApi, colendingApi, evidencePackApi, faultDebugApi, rulesApi, webhooksApi } from './api'
 import RuleWorkbench from '../pages/RuleWorkbench'
 import CoLending from '../pages/CoLending'
 import BorrowerMode from '../pages/BorrowerMode'
 import { FaultDebuggerPanel } from '../components/reconciliation/FaultDebuggerPanel'
+import { LiveFeedSandboxPanel } from '../components/reconciliation/LiveFeedSandboxPanel'
 
 describe('Phase 1 API client helpers', () => {
   const origFetch = globalThis.fetch
@@ -146,6 +147,35 @@ describe('Phase 1 API client helpers', () => {
     expect(createdAnchor.download).toBe('LN-ZIP-1_evidence_pack.zip')
     expect(clickMock).toHaveBeenCalledTimes(1)
   })
+
+  it('calls webhooksApi endpoints accurately', async () => {
+    const calls: Array<{ url: string; method?: string }> = []
+    globalThis.fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      calls.push({ url: String(input), method: init?.method })
+      return new Response(JSON.stringify({ events: [], results: [] }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      })
+    }) as typeof fetch
+
+    await webhooksApi.listEvents('LN-W-1')
+    await webhooksApi.simulateBatch({ loan_id: 'LN-W-1', provider: 'razorpay_enach' })
+    await webhooksApi.ingestSandbox({
+      loan_id: 'LN-W-1',
+      provider: 'razorpay_enach',
+      event_type: 'EMI_DEBIT_SUCCESS',
+      correlation_id: 'C1',
+      reference_id: 'R1',
+      event_date: '2026-02-01',
+      amount: '16133.59',
+    })
+
+    expect(calls).toEqual([
+      { url: '/api/v1/webhooks/events?loan_id=LN-W-1', method: 'GET' },
+      { url: '/api/v1/webhooks/simulate-batch', method: 'POST' },
+      { url: '/api/v1/webhooks/enach-sandbox', method: 'POST' },
+    ])
+  })
 })
 
 describe('Phase 1 UI views render cleanly', () => {
@@ -175,5 +205,11 @@ describe('Phase 1 UI views render cleanly', () => {
     expect(html).toContain('Before-You-Take-a-Loan (KFS)')
     expect(html).toContain('Early Closing Calculator')
     expect(html).toContain('Loan Document Checklist')
+  })
+
+  it('renders LiveFeedSandboxPanel with Simulate EMI & Bounce Batch action', () => {
+    const html = renderToStaticMarkup(createElement(LiveFeedSandboxPanel, { loanId: 'LN-SANDBOX-1', currency: 'INR' }))
+    expect(html).toContain('Live Feed Sandbox')
+    expect(html).toContain('Simulate EMI &amp; Bounce Batch')
   })
 })

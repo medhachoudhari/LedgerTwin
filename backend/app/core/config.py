@@ -103,6 +103,9 @@ class Settings(BaseSettings):
     )
     max_csv_rows: int = Field(default=50_000, ge=1, le=500_000)
 
+    # Optional HMAC-SHA256 secret for e-NACH / LMS sandbox webhook verification
+    webhook_sandbox_secret: str | None = Field(default=None)
+
     # Explicit financial calculation policy defaults
     default_currency: str = Field(default="INR")
     default_day_count_convention: DayCountConvention = DayCountConvention.ACT_365

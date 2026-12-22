@@ -14,6 +14,7 @@ from app.routes.health import router as health_router
 from app.routes.rate_terms import router as rate_terms_router
 from app.routes.reports import router as reports_router
 from app.routes.rules import colending_router, fault_debug_router, rules_router
+from app.routes.webhooks import router as webhooks_router
 from app.routes.reconciliation import (
     contract_reconciliation_router,
     reconciliation_runs_router,
@@ -50,6 +51,7 @@ api_router.include_router(reports_router, dependencies=_protected)
 api_router.include_router(rules_router, dependencies=_protected)
 api_router.include_router(colending_router, dependencies=_protected)
 api_router.include_router(fault_debug_router, dependencies=_protected)
+api_router.include_router(webhooks_router, dependencies=_protected)
 api_router.include_router(floating_report_router, dependencies=_protected)
 api_router.include_router(contract_documents_router, dependencies=_protected)
 api_router.include_router(documents_router, dependencies=_protected)
