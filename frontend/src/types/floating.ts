@@ -99,11 +99,17 @@ export interface RateTermsVersions { contract_id: string; total: number; version
 export type DocType = 'LOAN_AGREEMENT' | 'KEY_FACT_STATEMENT' | 'SANCTION_LETTER' | 'RESET_NOTICE' | 'OTHER'
 export interface DocumentMeta {
   document_id: string; doc_type: DocType; filename: string; size_bytes: number; sha256: string; page_count: number
-  text_status: 'TEXT_EXTRACTED' | 'NO_TEXT_LAYER'; uploaded_by: string | null; uploaded_at: string; proposed_terms: number; parsing: string
+  text_status: 'TEXT_EXTRACTED' | 'NO_TEXT_LAYER'
+  extraction_method?: 'text_layer' | 'ocr'
+  ocr_confidence?: string | null
+  ocr_status?: string
+  review_status?: string
+  uploaded_by: string | null; uploaded_at: string; proposed_terms: number; parsing: string
 }
 export interface Proposal {
   extraction_id: string; term: string; label: string; value: string; normalized: string; page: number; clause: string | null
   quote: string; context: string; char_start: number; char_end: number; note: string | null; applies_to_rate_terms: boolean
+  review_status?: string
   conflicts_with_other_values: boolean; matches_contract_record: boolean | null
   decision: 'PENDING' | 'ACCEPTED' | 'REJECTED'; user_value: string | null; decided_by: string | null; decided_at: string | null
 }

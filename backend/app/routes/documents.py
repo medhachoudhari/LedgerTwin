@@ -30,12 +30,13 @@ class DecisionRequest(BaseModel):
 
 
 @contract_documents_router.post("/{contract_id}/documents", status_code=status.HTTP_201_CREATED,
-                                summary="Upload a loan agreement, KFS, sanction letter or reset notice (text-layer PDF or .txt)")
+                                summary="Upload a loan agreement, KFS, sanction letter or reset notice (text-layer or scanned PDF, or .txt)")
 async def upload_document(contract_id: str, file: UploadFile = File(...), doc_type: str = Form(...),
+                          require_ocr: bool = Form(False),
                           db: Session = Depends(get_db), user: UserRecord | None = Depends(get_optional_user)) -> dict:
     svc = DocumentService(db)
     data = await file.read(10 * 1024 * 1024 + 1)
-    rec = svc.upload(contract_id, file.filename or "document", data, doc_type, _actor(user))
+    rec = svc.upload(contract_id, file.filename or "document", data, doc_type, _actor(user), require_ocr=require_ocr)
     return svc.detail(rec)
 
 

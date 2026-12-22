@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Check, FileText, Upload, X } from 'lucide-react'
+import { AlertTriangle, Check, FileText, Upload, X } from 'lucide-react'
 import { Badge, Button, Input, Panel, Select, SkeletonRows } from '../common/ui'
 import { useAsync } from '../../hooks/useAsync'
 import { useMutation } from '../../hooks/useMutation'
@@ -42,6 +42,7 @@ function ProposalCard({ docId, p, onDecided, canWrite }: { docId: string; p: Pro
       <div className="flex flex-wrap items-center gap-2">
         <span className="font-semibold text-wine">{p.label}</span>
         <Badge tone={tone}>{humanize(p.decision)}</Badge>
+        {p.review_status === 'REVIEW_REQUIRED' && <Badge tone="warn">Review Required</Badge>}
         {!p.applies_to_rate_terms && <Badge tone="neutral">For reference</Badge>}
         {p.conflicts_with_other_values && <Badge tone="crit">Other values found for this term</Badge>}
         {p.matches_contract_record === true && <Badge tone="ok">Matches contract record</Badge>}
@@ -94,9 +95,9 @@ export function DocumentsPanel({ contractId, onApplied }: { contractId: string; 
       <Panel title="Contract documents" eyebrow="Step 2">
         <div className="space-y-4">
           <Caveat>
-            Upload the loan agreement, sanction letter or Key Fact Statement (text-layer PDF or .txt; scanned images are not read). LedgerTwin finds candidate terms by
-            pattern matching and shows the exact quote, page and clause for each. <strong>Nothing is used until you accept it.</strong> Documents are stored in the
-            database without encryption and cannot be deleted from the app, so upload only what you intend to keep as evidence.
+            Upload the loan agreement, sanction letter or Key Fact Statement (text-layer or scanned PDF, or .txt). LedgerTwin runs a two-stage reader
+            (text-layer fast path with OCR fallback for scanned PDFs) and shows the exact quote, page and clause for each proposed term.{' '}
+            <strong>Nothing is used until you accept it.</strong> Documents are stored in the database without encryption and cannot be deleted from the app.
           </Caveat>
           <div className="flex flex-wrap items-end gap-3">
             <Select label="Document type" value={docType} onChange={(e) => setDocType(e.target.value as DocType)}>
@@ -113,7 +114,14 @@ export function DocumentsPanel({ contractId, onApplied }: { contractId: string; 
               {list.data!.documents.map((d) => (
                 <li key={d.document_id} className="flex flex-wrap items-center justify-between gap-2 p-3 text-sm">
                   <div className="min-w-0"><FileText className="mr-1 inline h-4 w-4" /><span className="font-medium">{d.filename}</span>{' '}
-                    <Badge tone="neutral">{humanize(d.doc_type)}</Badge>
+                    <Badge tone="neutral">{humanize(d.doc_type)}</Badge>{' '}
+                    {d.extraction_method === 'ocr' ? (
+                      <Badge tone="warn">OCR (Review Required){d.ocr_confidence ? ` · ${d.ocr_confidence}%` : ''}</Badge>
+                    ) : d.text_status === 'TEXT_EXTRACTED' ? (
+                      <Badge tone="ok">Text Layer</Badge>
+                    ) : (
+                      <Badge tone="crit">No Text Layer</Badge>
+                    )}
                     <p className="text-xs text-mauve-ink">{d.page_count} page(s) · {formatBytes(d.size_bytes)} · {formatDateTime(d.uploaded_at)} · {d.parsing}</p>
                   </div>
                   <div className="flex gap-2">
@@ -129,9 +137,32 @@ export function DocumentsPanel({ contractId, onApplied }: { contractId: string; 
 
       {open && (
         <Panel title={detail.data ? `Proposed terms: ${detail.data.filename}` : 'Proposed terms'} eyebrow="Review"
-          actions={<Button variant="primary" loading={apply.pending} disabled={!canWrite} onClick={onApply}>Create draft terms from accepted</Button>}>
+          actions={
+            <div className="flex flex-wrap items-center gap-2">
+              {detail.data && (
+                detail.data.extraction_method === 'ocr' ? (
+                  <Badge tone="warn">OCR (Review Required){detail.data.ocr_confidence ? ` · ${detail.data.ocr_confidence}%` : ''}</Badge>
+                ) : detail.data.text_status === 'TEXT_EXTRACTED' ? (
+                  <Badge tone="ok">Text Layer</Badge>
+                ) : (
+                  <Badge tone="crit">No Text Layer</Badge>
+                )
+              )}
+              <Button variant="primary" loading={apply.pending} disabled={!canWrite} onClick={onApply}>Create draft terms from accepted</Button>
+            </div>
+          }>
           {detail.loading ? <SkeletonRows rows={4} /> : detail.error != null ? <p className="text-sm text-crit">{describeError(detail.error)}</p> : detail.data && (
             <div className="space-y-4">
+              {detail.data.extraction_method === 'ocr' && (
+                <div role="alert" className="flex items-start gap-2.5 rounded-lg border border-warn/40 bg-warn-bg p-3.5 text-sm text-ink">
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warn" aria-hidden />
+                  <p>
+                    <strong>OCR Fallback Applied:</strong> This scanned PDF was read via OCR
+                    {detail.data.ocr_confidence ? ` (mean confidence ${detail.data.ocr_confidence}%)` : ''}.
+                    Please verify every extracted number, date, and spread against the original scanned document before saving.
+                  </p>
+                </div>
+              )}
               <p className="text-sm text-mauve-ink">{detail.data.disclaimer}</p>
               {apply.error != null && <p role="alert" className="text-sm text-crit">{describeError(apply.error)}</p>}
               {detail.data.proposals.length === 0 && <p className="text-sm">{detail.data.parsing}</p>}
