@@ -85,11 +85,26 @@ class Settings(BaseSettings):
     database_url: str = Field(default="sqlite:///./ledgertwin.db", min_length=1)
     database_echo: bool = False
 
+    # Authentication & sessions (see docs/AUTHENTICATION.md)
+    auth_enforced: bool = True
+    auth_registration_enabled: bool = True
+    auth_default_role: Literal["viewer", "analyst"] = "analyst"
+    auth_cookie_name: str = Field(default="lt_session", min_length=1)
+    auth_cookie_secure: bool = False  # set true behind HTTPS in staging/production
+    auth_session_hours: int = Field(default=12, ge=1, le=24 * 30)
+    auth_remember_days: int = Field(default=30, ge=1, le=365)
+    auth_min_password_length: int = Field(default=10, ge=8, le=128)
+    auth_max_failed_attempts: int = Field(default=5, ge=3, le=20)
+    auth_lockout_minutes: int = Field(default=15, ge=1, le=1440)
+
     # CSV ingestion safety limits
     max_csv_upload_bytes: int = Field(
         default=5 * 1024 * 1024, ge=1024, le=50 * 1024 * 1024
     )
     max_csv_rows: int = Field(default=50_000, ge=1, le=500_000)
+
+    # Optional HMAC-SHA256 secret for e-NACH / LMS sandbox webhook verification
+    webhook_sandbox_secret: str | None = Field(default=None)
 
     # Explicit financial calculation policy defaults
     default_currency: str = Field(default="INR")

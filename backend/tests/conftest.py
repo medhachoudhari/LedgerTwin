@@ -1,10 +1,15 @@
 """Shared Pytest fixtures for isolated Phase 0 testing."""
 
+import os
 from pathlib import Path
 from typing import Iterator
 
 from fastapi.testclient import TestClient
 import pytest
+
+# The pre-existing business-logic tests exercise the API without signing in. Authentication has its own
+# suite (tests/test_auth_api.py), which turns enforcement on explicitly via Settings(auth_enforced=True).
+os.environ.setdefault("AUTH_ENFORCED", "false")
 
 from app.core.config import Settings
 from app.main import create_app

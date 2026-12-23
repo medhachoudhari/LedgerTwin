@@ -34,6 +34,7 @@ class ContractRepository:
         grace_period_days: int = 0,
         amount_tolerance: Decimal = Decimal("0.01"),
         date_tolerance_days: int = 0,
+        actor_id: str = "system",
     ) -> LoanContractRecord:
         """Persist a validated LoanContract and its explicit policy snapshot."""
         existing = self.db.scalar(
@@ -85,6 +86,24 @@ class ContractRepository:
             )
 
         self.db.add(contract_record)
+        self.db.flush()
+        from app.services.audit.edit_log import AuditEditLogService
+
+        AuditEditLogService(self.db).append_event(
+            actor_id=actor_id,
+            action="CREATE",
+            entity_type="loan_contract",
+            entity_id=contract.contract_id,
+            before_data=None,
+            after_data={
+                "contract_id": contract.contract_id,
+                "principal_amount": str(contract.principal_amount),
+                "annual_interest_rate": str(contract.annual_interest_rate),
+                "tenure_months": contract.tenure_months,
+                "currency": contract.currency,
+            },
+            commit=False,
+        )
         self.db.commit()
         self.db.refresh(contract_record)
         return self.get_record_by_contract_id(contract.contract_id)

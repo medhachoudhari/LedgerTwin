@@ -1,0 +1,307 @@
+@import 'tailwindcss';
+
+/*
+ * LedgerTwin design system — dark fintech.
+ *
+ * Palette (specified): main #0D1117 · secondary #111827 · sidebar #101722 · cards #17212B · elevated #1D2935 ·
+ * border #2B3946 · sage #8FB9A5 (positive / primary actions) · dusty wine #A98296 (brand highlights, active) ·
+ * text #F3F4F6 / #A7B0BC · success #8FB99A · warning #E0B879 · error #D98C8C · info #91AFC7.
+ *
+ * Token NAMES from the first iteration (paper, sheet, soft, wine…) are kept so every existing component adopts
+ * the new palette automatically; their VALUES now describe the dark theme:
+ *   paper = main background · sheet = card · soft = elevated surface · wine = strong text · ink = primary text.
+ *
+ * Typography: Times New Roman is the single typeface for the entire application (no web fonts are loaded).
+ */
+@theme {
+  --color-paper: #0d1117;
+  --color-secondary: #111827;
+  --color-wine-deep: #101722; /* sidebar */
+  --color-sheet: #17212b; /* cards and panels */
+  --color-soft: #1d2935; /* elevated surfaces */
+  --color-hairline: #2b3946; /* borders */
+
+  --color-ink: #f3f4f6; /* primary text */
+  --color-wine: #f3f4f6; /* strong headings (same as ink) */
+  --color-wine-lift: #ffffff;
+  --color-mauve-ink: #a7b0bc; /* secondary text */
+  --color-mauve: #8793a1; /* muted text, icons */
+
+  --color-sage: #8fb9a5; /* primary accent */
+  --color-rose: #a98296; /* dusty wine accent */
+  --color-rose-deep: #bb97ab; /* accent for text/links on dark (AA) */
+
+  --color-ok: #8fb99a;
+  --color-ok-bg: rgb(143 185 154 / 0.13);
+  --color-warn: #e0b879;
+  --color-warn-bg: rgb(224 184 121 / 0.13);
+  --color-crit: #d98c8c;
+  --color-crit-bg: rgb(217 140 140 / 0.14);
+  --color-info: #91afc7;
+  --color-info-bg: rgb(145 175 199 / 0.14);
+
+  --font-sans: 'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif;
+  --font-display: 'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif;
+  --font-mono: 'Times New Roman', Times, 'Liberation Serif', 'Nimbus Roman', serif;
+
+  /* Times New Roman is a compact face: lift the small end of the scale for comfortable reading. */
+  --text-xs: 0.82rem;
+  --text-xs--line-height: 1.15rem;
+  --text-sm: 0.95rem;
+  --text-sm--line-height: 1.35rem;
+  --text-base: 1.05rem;
+  --text-base--line-height: 1.6rem;
+
+  --shadow-lift: 0 18px 50px -16px rgb(0 0 0 / 0.65), 0 2px 8px -2px rgb(0 0 0 / 0.5);
+  --shadow-sheet: 0 1px 0 rgb(255 255 255 / 0.03) inset;
+}
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 17px; /* Times is small for its size; this keeps body text comfortably readable */
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    color-scheme: dark;
+  }
+  body {
+    min-height: 100dvh;
+    overflow-x: hidden;
+    font-family: var(--font-sans);
+  }
+  /* Form controls, buttons and SVG text must never fall back to a system sans-serif. */
+  button,
+  input,
+  select,
+  textarea,
+  optgroup,
+  svg text,
+  .recharts-text,
+  .recharts-tooltip-wrapper {
+    font-family: var(--font-sans) !important;
+  }
+  ::selection {
+    background: var(--color-sage);
+    color: var(--color-paper);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-sage);
+    outline-offset: 2px;
+    border-radius: 3px;
+  }
+  /* Implicit grid tracks must never grow to a wide table's min-content (prevents page-level overflow). */
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  button {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  input[type='date'] {
+    color-scheme: dark;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .num {
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+  .mono-id {
+    font-size: 0.86em;
+    letter-spacing: 0.01em;
+    word-break: break-all;
+  }
+  .eyebrow {
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-mauve-ink);
+  }
+  /* Accounting "total" rule: single over, double under. */
+  .rule-double {
+    border-top: 1px solid var(--color-mauve);
+    border-bottom: 3px double var(--color-mauve);
+  }
+  .twin-spine {
+    background: linear-gradient(to bottom, transparent, var(--color-rose) 12%, var(--color-rose) 88%, transparent);
+    width: 1px;
+  }
+  .sheet {
+    background: var(--color-sheet);
+    border: 1px solid var(--color-hairline);
+    border-radius: 10px;
+    box-shadow: var(--shadow-sheet);
+  }
+  .ledger-lines {
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 33px,
+      rgb(143 185 165 / 0.06) 33px,
+      rgb(143 185 165 / 0.06) 34px
+    );
+  }
+  .skeleton {
+    background: linear-gradient(90deg, #1d2935 0%, #243241 50%, #1d2935 100%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s ease-in-out infinite;
+    border-radius: 4px;
+  }
+  @keyframes shimmer {
+    from {
+      background-position: 200% 0;
+    }
+    to {
+      background-position: -200% 0;
+    }
+  }
+  .fade-in {
+    animation: fadeIn 0.18s ease-out both;
+  }
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(3px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+/* Print: the audit report becomes a clean light document. */
+@media print {
+  html {
+    background: #fff;
+    color: #000;
+    font-size: 11px;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .sheet {
+    box-shadow: none;
+    break-inside: avoid;
+    background: #fff;
+    border-color: #999;
+  }
+  .print-full {
+    margin: 0 !important;
+    padding: 0 !important;
+    max-width: none !important;
+  }
+}
+
+/* ───────────── Public pages (landing, auth) ───────────── */
+@theme inline {
+  --color-lp-bg: var(--lp-bg);
+  --color-lp-band: var(--lp-band);
+  --color-lp-surface: var(--lp-surface);
+  --color-lp-fg: var(--lp-fg);
+  --color-lp-muted: var(--lp-muted);
+  --color-lp-rule: var(--lp-rule);
+  --color-lp-accent: var(--lp-accent);
+  --color-lp-btn: var(--lp-btn);
+  --color-lp-btn-fg: var(--lp-btn-fg);
+  --color-lp-inverse: var(--lp-inverse);
+  --color-lp-inverse-fg: var(--lp-inverse-fg);
+  --color-lp-inverse-muted: var(--lp-inverse-muted);
+}
+.lp {
+  --lp-bg: #0d1117;
+  --lp-band: #111827;
+  --lp-surface: #17212b;
+  --lp-fg: #f3f4f6;
+  --lp-muted: #a7b0bc;
+  --lp-rule: #2b3946;
+  --lp-accent: #b58fa3; /* dusty wine, lifted for AA text on dark */
+  --lp-btn: #8fb9a5; /* sage */
+  --lp-btn-fg: #0d1117;
+  --lp-inverse: #101722;
+  --lp-inverse-fg: #f3f4f6;
+  --lp-inverse-muted: #a7b0bc;
+  background: var(--lp-bg);
+  color: var(--lp-fg);
+  font-family: var(--font-sans);
+}
+.lp-h1 {
+  font-size: clamp(2.25rem, 4.15vw, 3.85rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  font-weight: 700;
+}
+.lp-h2 {
+  font-size: clamp(1.7rem, 2.6vw, 2.35rem);
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  font-weight: 700;
+}
+.lp-cta-h2 {
+  font-size: clamp(1.9rem, 3.1vw, 2.7rem);
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+  font-weight: 700;
+}
+.lp-lede {
+  font-size: clamp(1rem, 1.1vw, 1.12rem);
+  line-height: 1.55;
+}
+.lp-kicker {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--lp-accent);
+}
+
+/* ───────────── Hero 3D scene (pure CSS 3D; no WebGL) ───────────── */
+.hero-scene {
+  perspective: 1500px;
+  perspective-origin: 50% 40%;
+}
+.hero-stage {
+  transform-style: preserve-3d;
+  transform: rotateX(calc(var(--rx, 0) * 1deg)) rotateY(calc(var(--ry, 0) * 1deg));
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+  will-change: transform;
+}
+.hero-layer {
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+}
+.hero-float-a {
+  animation: heroFloatA 7s ease-in-out infinite;
+}
+.hero-float-b {
+  animation: heroFloatB 8.5s ease-in-out infinite;
+}
+@keyframes heroFloatA {
+  0%, 100% { transform: var(--base) translateY(0); }
+  50% { transform: var(--base) translateY(-9px); }
+}
+@keyframes heroFloatB {
+  0%, 100% { transform: var(--base) translateY(0); }
+  50% { transform: var(--base) translateY(8px); }
+}
+@media (max-width: 767px) {
+  .hero-stage { transform: none !important; }
+  .hero-layer { transform: none !important; animation: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-float-a, .hero-float-b { animation: none; }
+  .hero-stage { transition: none; transform: none !important; }
+}

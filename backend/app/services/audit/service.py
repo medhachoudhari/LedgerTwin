@@ -99,6 +99,16 @@ class AuditReportService:
             details=decision.to_dict(),
         )
         AuditRepository(db).append_log(run_record.id, entry)
+        from app.services.audit.edit_log import AuditEditLogService
+
+        AuditEditLogService(db).append_event(
+            actor_id=decision.reviewer_id,
+            action="REVIEWER_DECISION",
+            entity_type="reconciliation_run",
+            entity_id=run_record.contract_id,
+            before_data=None,
+            after_data=decision.to_dict(),
+        )
         return decision
 
     def list_reviewer_decisions(self, run_id: str) -> tuple[ReviewerDecision, ...]:

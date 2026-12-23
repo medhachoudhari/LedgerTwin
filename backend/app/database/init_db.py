@@ -2,7 +2,6 @@
 
 from sqlalchemy import Engine
 
-from app.database.base import Base
 from app.database.session import engine
 
 
@@ -11,5 +10,7 @@ def init_db(db_engine: Engine | None = None) -> None:
     # Import models so SQLAlchemy metadata is populated before create_all.
     import app.models  # noqa: F401
 
+    from app.database.schema import ensure_schema
+
     target_engine = db_engine or engine
-    Base.metadata.create_all(bind=target_engine)
+    ensure_schema(target_engine)

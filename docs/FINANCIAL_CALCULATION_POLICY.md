@@ -49,7 +49,20 @@ System defaults in `backend/app/core/config.py` provide baseline tolerance/appli
 4. **Waterfall & Separate Liability/Credit Buckets:** Payments clear `fee_due`, `interest_due`, and `principal` strictly in `payment_allocation_order` order. Unallocated surpluses, advance reserves, and orphan/ambiguous reversal or refund debits remain isolated in dedicated balance-point buckets.
 5. **Non-Mutation Rules:** Duplicate-suspected payments go to `unapplied_credit` without reducing principal; `INTEREST_CHARGE` rows reconcile against accrued `interest_due` rather than double-accruing; `PRINCIPAL_ADJUSTMENT` rows without statement polarity (`FLAG_FOR_REVIEW`) do not silently mutate reconstructed principal.
 
-## 6. Unsupported Conventions (Explicitly Rejected)
+## 6. Floating-Rate Calculation Policy (Extension)
+
+The fixed-rate rules above are unchanged. The floating-rate engine (`services/floating/engine.py`) has its own explicit policy; the full statement is in [FLOATING_RATE_VERIFICATION.md](FLOATING_RATE_VERIFICATION.md) §3. In summary:
+
+- Rate in force from a reset date = `benchmark(reset date − reference lag) + spread`; the benchmark is the latest user-supplied point effective on or before the observation date. A missing benchmark point is an error (`BENCHMARK_DATA_MISSING`), never an assumption.
+- Interest per instalment = Σ over rate segments of `opening balance × rate × year fraction`, rounded **once** per instalment under the contract's rounding policy. Day counts: `ACT_365`, `ACT_360`, `THIRTY_360` (US bond basis), `EQUAL_MONTHLY` (1/12, cannot split a period).
+- Reset effect must be stated: `RECALC_EMI` (EMI re-derived on balance and remaining tenure after a reset) or `EXTEND_TENURE` (EMI fixed, loan runs until cleared, capped at 600 instalments).
+- First EMI = annuity on `rate/12` over the tenure; the final instalment clears the balance exactly.
+- Terms are never defaulted: reset effect, reference lag, day count and initial-rate basis come from the confirmed contract terms.
+
+## 7. Unsupported Conventions (Explicitly Rejected)
+
+> The list below applies to the **fixed-rate** engine and fixed-rate reconciliation. The floating-rate engine supports the three day counts above. Non-monthly instalment frequencies are unsupported by both.
+
 
 - **Day-count conventions `ACT_365`, `ACT_360`, and `THIRTY_360`:** Explicitly rejected with `UnsupportedConventionError` (HTTP 422).
 - **Non-monthly frequencies (`WEEKLY`, `BIWEEKLY`, `QUARTERLY`, `ANNUALLY`):** Explicitly rejected with `UnsupportedConventionError` (HTTP 422).
